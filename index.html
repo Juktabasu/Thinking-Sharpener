@@ -1,10 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>Whetstone</title>
 <meta name="author" content="Jukta Basu Mallik">
 <meta name="description" content="Whetstone, by Jukta Basu Mallik: a Socratic thinking coach that asks, never answers, and scores your reasoning against six philosophical tests.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 /* Layout: a thinking desk. Conversation on the left; on the right a ledger that shows the claim sharpening, scored against six philosophical tests. Stacks on phones. */
 :root{
@@ -205,7 +206,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="method">
         <span class="eyebrow">The six tests your thinking is scored on</span>
         <ul class="lenslist" id="lensList"></ul>
-        <p class="note" id="privacy" hidden style="margin-top:18px">Sessions are answered by Google Gemini on its free tier, and Google may use what you type to improve its products. Avoid entering private personal details.</p>
+        <p class="note" id="privacy" hidden style="margin-top:18px">Sessions are sent to the model provider configured by this site. Avoid entering private personal details.</p>
         <p class="epigraph">“The unexamined life is not worth living.” Socrates, in Plato’s <i>Apology</i>, 38a</p>
       </div>
     </aside>
@@ -293,10 +294,13 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
    WHETSTONE CONFIG: edit this block to tune the tool.
    ===================================================================== */
 const CONFIG = {
-  // Web version: the server route that holds the Gemini key (api/chat.js).
-  // Leave "" to ask each visitor for their own Anthropic API key instead.
-  proxyUrl: "/api/chat",
-  models: { deep: "claude-sonnet-5-5", fast: "claude-haiku-4-5-20251001" },
+  // Optional server route that holds an API key. Left "" for static hosting
+  // (GitHub Pages): each visitor uses their own Anthropic API key instead.
+  proxyUrl: "",
+  models: { deep: "claude-sonnet-5-5", fast: "claude-haiku-5-5" },
+  // Thinking counts toward max_tokens, so leave headroom for the JSON reply.
+  maxTokens: 16000,
+  effort: { deep: "medium", fast: "low" },
   wrapUpNudgeAfter: 10
 };
 
@@ -390,7 +394,10 @@ async function ask(prompt, {signal, maxTokens}){
     return s.json(prompt, {signal, cache:false, modelTier: state.fast ? "quick" : "default"});
   }
   const model = state.fast ? CONFIG.models.fast : CONFIG.models.deep;
-  const body = JSON.stringify({model, max_tokens:maxTokens||1200, messages:[{role:"user", content:prompt}]});
+  const body = JSON.stringify({model, max_tokens:CONFIG.maxTokens,
+    output_config:{effort: state.fast ? CONFIG.effort.fast : CONFIG.effort.deep},
+    fallbacks:"default",
+    messages:[{role:"user", content:prompt}]});
   let res;
   try{
     if (CONFIG.proxyUrl){
@@ -400,13 +407,16 @@ async function ask(prompt, {signal, maxTokens}){
       const key = getKey();
       if (!key){ $("keyPanel").hidden = false; throw {code:"no_key"}; }
       res = await fetch("https://api.anthropic.com/v1/messages", {method:"POST", signal, body, headers:{
-        "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
+        "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-beta":"server-side-fallback-2026-07-01",
+        "anthropic-dangerous-direct-browser-access":"true"}});
     }
   }catch(e){ if (e && e.name==="AbortError") throw {code:"cancelled"}; if (e && e.code) throw e; throw {code:"network"}; }
   if (res.status===401 || res.status===403) throw {code:"bad_key"};
   if (res.status===429 || res.status===529) throw {code:"rate_limited"};
   if (!res.ok) throw {code:"upstream_error"};
   const data = await res.json();
+  if (!CONFIG.proxyUrl && data.stop_reason==="refusal") throw {code:"refused"};
+  if (!CONFIG.proxyUrl && data.stop_reason==="max_tokens") throw {code:"invalid_json"};
   const text = CONFIG.proxyUrl ? String(data.text||"") : (data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");
   return parseJSON(text);
 }
