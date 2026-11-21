@@ -1,0 +1,683 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Whetstone</title>
+<meta name="author" content="Jukta Basu Mallik">
+<meta name="description" content="Whetstone, by Jukta Basu Mallik: a Socratic thinking coach that asks, never answers, and scores your reasoning against six philosophical tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a thinking desk. Conversation on the left; on the right a ledger that shows the claim sharpening, scored against six philosophical tests. Stacks on phones. */
+:root{
+  --bg:#F1F3F0; --surface:#FBFCFA; --ink:#1A1E23; --muted:#5B646D; --line:#D7DBD4;
+  --accent:#2C47CF; --accent-ink:#FFFFFF; --mark-soft:rgba(243,214,75,.45); --mark:#E2C232;
+  --warn:#A86A12;
+  --display:"Literata", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111417; --surface:#181C20; --ink:#E7EAE5; --muted:#99A2AA; --line:#2B3036;
+  --accent:#8FA3FF; --accent-ink:#0E1220; --mark-soft:rgba(217,185,52,.28); --mark:#D9B934;
+  --warn:#E0A54A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111417; --surface:#181C20; --ink:#E7EAE5; --muted:#99A2AA; --line:#2B3036;
+  --accent:#8FA3FF; --accent-ink:#0E1220; --mark-soft:rgba(217,185,52,.28); --mark:#D9B934;
+  --warn:#E0A54A; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);padding-inline:16px;margin:0}
+.wrap{max-width:1140px;margin:0 auto;padding-block:20px 32px;display:flex;flex-direction:column;gap:20px;min-height:100%}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{display:block;font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.brand{display:flex;flex-direction:column;gap:4px}
+.brand .name{font:600 24px/1 var(--display);letter-spacing:-.01em}
+.brand .by{font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.brand .by b{color:var(--ink);font-weight:500}
+.toplinks{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--ink)}
+.banner{border:1px solid var(--warn);background:var(--surface);border-radius:var(--r);padding:10px 14px;font-size:14px}
+
+/* key panel (web version) */
+.keypanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.keypanel input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:var(--mono);font-size:13px}
+.keypanel p{margin:0;color:var(--muted)}
+
+/* START */
+.start{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start;padding-top:8px}
+.start h1{font:400 clamp(30px,4.4vw,46px)/1.12 var(--display);letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.start h1 em{font-style:italic;background:linear-gradient(transparent 62%,var(--mark-soft) 62%)}
+.lede{color:var(--muted);max-width:58ch;margin:0 0 22px}
+textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;resize:vertical;line-height:1.5}
+#claimIn{font:400 19px/1.45 var(--display);min-height:110px}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
+.mode{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 10px 9px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.mode b{font-weight:600;font-size:14px}
+.mode small{color:var(--muted);font-size:12px;line-height:1.35}
+.mode[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.examples{display:flex;flex-direction:column;gap:8px}
+.ex{border:0;border-left:2px solid var(--line);background:none;text-align:left;padding:4px 0 4px 12px;font:400 15px/1.45 var(--display);color:var(--ink)}
+.ex:hover{border-left-color:var(--accent)}
+.ex small{display:block;font:500 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.method{border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
+.lenslist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lenslist li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:13.5px}
+.lenslist li b{font-weight:600}
+.lenslist li b small{display:block;font:500 11px/1.3 var(--mono);color:var(--muted);letter-spacing:.04em}
+.lenslist li span{color:var(--muted)}
+.epigraph{font:italic 400 14px/1.5 var(--display);color:var(--muted);margin:18px 0 0}
+
+/* SESSION */
+.session{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:28px;align-items:start;flex:1}
+.convo{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
+.stages li{min-width:0;overflow-wrap:anywhere;font:500 10.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:3px solid var(--line);padding-top:6px}
+.stages li.done{border-top-color:var(--accent);color:var(--ink)}
+.stages li.now{border-top-color:var(--accent);color:var(--accent)}
+.log{display:flex;flex-direction:column;gap:18px}
+.msg{max-width:62ch;min-width:0}
+.msg.me{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:var(--r) var(--r) 2px var(--r);padding:10px 14px;white-space:pre-wrap}
+.msg.bot .move{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.msg.bot .move span{color:var(--muted)}
+.msg.bot .reflect{color:var(--muted);font-size:14px;margin:0 0 4px}
+.msg.bot .q{font:400 20px/1.4 var(--display);margin:0;text-wrap:pretty}
+.paths{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.path{border:1px dashed var(--line);background:none;border-radius:var(--r);text-align:left;padding:8px 12px;font-size:14px}
+.path:hover{border-style:solid;border-color:var(--accent)}
+.path::before{content:"→ ";color:var(--accent)}
+.thinking{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.08em}
+.thinking i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.thinking i{animation:none}}
+.note{font-size:13px;color:var(--muted);border-left:2px solid var(--mark);padding-left:10px;margin:0}
+.composer{position:sticky;bottom:0;background:var(--bg);padding-block:12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+#answer{min-height:64px;max-height:220px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools .spacer{flex:1}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+
+.ledger{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.ledgerBody{display:flex;flex-direction:column;gap:18px}
+.claimNow{font:400 18px/1.45 var(--display);margin:0}
+.claimNow mark{background:linear-gradient(transparent 58%,var(--mark-soft) 58%);color:inherit}
+.scoreHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scoreHead strong{font:600 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.scoreHead strong small{font:500 12px var(--mono);color:var(--muted)}
+.band{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.meters{display:grid;gap:9px;margin-top:10px}
+.meter{display:grid;grid-template-columns:104px minmax(0,1fr) 26px;gap:10px;align-items:center;font-size:13px}
+.meter .lab{line-height:1.2}
+.meter .lab small{display:block;font:500 10.5px/1.2 var(--mono);color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar > span{display:block;height:100%;background:var(--accent);transition:width .5s}
+@media (prefers-reduced-motion:reduce){.bar > span{transition:none}}
+.meter output{font:500 12px var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.versions,.assume{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:13.5px}
+.versions li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;color:var(--muted)}
+.versions li b{font:500 11px/1.8 var(--mono)}
+.versions li:last-child{color:var(--ink)}
+.assume li{padding-left:14px;position:relative}
+.assume li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border:1.5px solid var(--warn);border-radius:50%}
+.assume li.empty{padding-left:0;color:var(--muted);font-style:italic}
+.assume li.empty::before{display:none}
+details.ledger > summary{display:none}
+
+/* SUMMARY */
+.summary{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.summary h2{font:400 clamp(26px,3.6vw,36px)/1.15 var(--display);margin:0;letter-spacing:-.015em}
+.landed{font:400 22px/1.45 var(--display);margin:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.scorecard{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.sc-row{display:grid;grid-template-columns:150px 70px minmax(0,1fr);gap:12px;align-items:baseline;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.sc-row:first-of-type{border-top:0;padding-top:0}
+.sc-row b small{display:block;font:500 11px/1.3 var(--mono);color:var(--muted);font-weight:500}
+.sc-row .pips{font:500 13px var(--mono);letter-spacing:.1em;color:var(--accent);font-variant-numeric:tabular-nums}
+.sc-row span{color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.sec h3{font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.sec p,.sec ul{margin:0;font-size:15px}
+.sec ul{padding-left:18px;display:grid;gap:4px}
+.sec.wide{grid-column:1/-1}
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:880px){
+  .start{grid-template-columns:minmax(0,1fr);gap:28px}
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .session{grid-template-columns:minmax(0,1fr)}
+  .ledger{position:static;order:-1}
+  details.ledger > summary{display:flex;justify-content:space-between;cursor:pointer;font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);list-style:none}
+  details.ledger[open] > summary{margin-bottom:14px}
+  .sgrid{grid-template-columns:minmax(0,1fr)}
+  .sc-row{grid-template-columns:minmax(0,1fr) 60px}
+  .sc-row span{grid-column:1/-1}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="name">Whetstone</div>
+      <div class="by">Created by <b>Jukta Basu Mallik</b></div>
+    </div>
+    <div class="toplinks">
+      <button class="linkbtn" id="keyBtn" hidden>API key</button>
+      <button class="linkbtn" id="newBtn" hidden>New session</button>
+    </div>
+  </header>
+
+  <div class="banner" id="unavail" hidden>Sign in to Claude to run a session on this page.</div>
+
+  <div class="keypanel" id="keyPanel" hidden>
+    <label class="eyebrow" for="keyIn" style="margin:0">Anthropic API key</label>
+    <p>This copy of Whetstone runs on your own Anthropic API key. It is kept only in this browser and sent only to Anthropic.</p>
+    <input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-...">
+    <div class="tools"><button class="btn primary" id="keySave">Save key</button><button class="chip" id="keyClear">Remove key</button><span class="note" id="keyNote" hidden></span></div>
+  </div>
+
+  <!-- START -->
+  <section id="startView" class="start">
+    <div>
+      <h1>State one idea. Examine it until it is <em>clear, consistent, and defensible.</em></h1>
+      <p class="lede">Whetstone works the way Socrates did: it asks, it never answers. One question at a time, it tests your claim against six standards from the history of philosophy and scores how well your thinking holds up.</p>
+      <label class="eyebrow" for="claimIn">Your idea, claim, or argument</label>
+      <textarea id="claimIn" placeholder="e.g. Remote-first teams ship faster than co-located teams."></textarea>
+      <div class="modes" id="modes" role="group" aria-label="Session mode"></div>
+      <div class="row">
+        <button class="btn primary" id="startBtn">Begin the examination</button>
+        <button class="btn" id="resumeBtn" hidden>Resume last session</button>
+        <label class="toggle"><input type="checkbox" id="fastIn"> Faster replies</label>
+      </div>
+    </div>
+    <aside>
+      <span class="eyebrow">Try an example</span>
+      <div class="examples" id="examples"></div>
+      <div class="method">
+        <span class="eyebrow">The six tests your thinking is scored on</span>
+        <ul class="lenslist" id="lensList"></ul>
+        <p class="note" id="privacy" hidden style="margin-top:18px">Sessions are answered by Google Gemini on its free tier, and Google may use what you type to improve its products. Avoid entering private personal details.</p>
+        <p class="epigraph">“The unexamined life is not worth living.” Socrates, in Plato’s <i>Apology</i>, 38a</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- SESSION -->
+  <section id="sessionView" class="session" hidden>
+    <div class="convo">
+      <ol class="stages" id="stages" aria-label="Stage of the examination"></ol>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="composer">
+        <label for="answer" class="eyebrow" style="margin:0">Your answer</label>
+        <textarea id="answer" placeholder="Think out loud. Short is fine. Enter to send, Shift+Enter for a new line."></textarea>
+        <div class="tools">
+          <button class="btn primary" id="sendBtn">Send</button>
+          <button class="chip" id="stuckBtn">I'm stuck: show two paths</button>
+          <button class="chip" id="restateBtn">Restate my claim</button>
+          <span class="spacer"></span>
+          <button class="chip" id="stopBtn" hidden>Stop</button>
+          <button class="btn" id="wrapBtn">Wrap up and score</button>
+        </div>
+      </div>
+    </div>
+    <details class="ledger" id="ledgerDetails" open>
+      <summary><span>Ledger</span><span id="ledgerMini"></span></summary>
+      <div class="ledgerBody">
+        <div>
+          <span class="eyebrow">Your claim now</span>
+          <p class="claimNow"><mark id="claimNow"></mark></p>
+        </div>
+        <div>
+          <div class="scoreHead"><span class="eyebrow" style="margin:0">Thinking score</span><strong id="total">–<small>/30</small></strong></div>
+          <div class="band" id="band">Not yet examined</div>
+          <div class="meters" id="meters"></div>
+        </div>
+        <div>
+          <span class="eyebrow">Versions of your claim</span>
+          <ol class="versions" id="versions"></ol>
+        </div>
+        <div>
+          <span class="eyebrow">Assumptions surfaced</span>
+          <ul class="assume" id="assume"></ul>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="summaryView" class="summary" hidden>
+    <div>
+      <span class="eyebrow" id="sumMeta"></span>
+      <h2>Where it landed</h2>
+    </div>
+    <p class="landed" id="sLanded"></p>
+    <div class="scorecard">
+      <div class="scoreHead"><span class="eyebrow" style="margin:0">Thinking score</span><strong id="sTotal"></strong></div>
+      <div class="band" id="sBand"></div>
+      <div id="sRows"></div>
+    </div>
+    <div class="sgrid">
+      <div class="sec"><h3>How the thinking changed</h3><p id="sChanged"></p></div>
+      <div class="sec"><h3>What is strongest now</h3><p id="sStrong"></p></div>
+      <div class="sec"><h3>Assumptions still carrying it</h3><ul id="sAssume"></ul></div>
+      <div class="sec"><h3>What still needs pressure</h3><ul id="sPressure"></ul></div>
+      <div class="sec wide"><h3>Questions to take with you</h3><ul id="sQs"></ul></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="copyBtn">Copy as text</button>
+      <button class="btn" id="dlBtn" hidden>Save as Markdown</button>
+      <button class="btn" id="backBtn">Back to the conversation</button>
+      <button class="btn" id="new2Btn">Start new session</button>
+      <span class="note" id="sumNote" hidden></span>
+    </div>
+  </section>
+
+  <footer>
+    <span>Whetstone © 2026 Jukta Basu Mallik · v1.2</span>
+    <span>A thinking aid for practice, not advice. Sessions stay in this browser.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+/* =====================================================================
+   WHETSTONE CONFIG: edit this block to tune the tool.
+   ===================================================================== */
+const CONFIG = {
+  // Web version: the server route that holds the Gemini key (api/chat.js).
+  // Leave "" to ask each visitor for their own Anthropic API key instead.
+  proxyUrl: "/api/chat",
+  models: { deep: "claude-sonnet-5-5", fast: "claude-haiku-4-5-20251001" },
+  wrapUpNudgeAfter: 10
+};
+
+// The six tests. Each is scored 0-5 every turn (0 = not yet examined).
+const LENSES = [
+  {key:"definition", name:"Definition", who:"Socrates",
+   test:"Are the key terms defined so that real cases fit and counterexamples are excluded?",
+   source:"Socrates asking Euthyphro “What is piety?” and refusing a list of examples in place of a definition."},
+  {key:"consistency", name:"Consistency", who:"Aristotle",
+   test:"Does the claim avoid contradicting itself or the person’s other stated beliefs, and do conclusions follow from premises?",
+   source:"Aristotle’s principle of non-contradiction (Metaphysics IV) and the syllogism."},
+  {key:"evidence", name:"Evidence", who:"Hume",
+   test:"Is the person’s confidence proportioned to the reasons and evidence they actually gave?",
+   source:"Hume: “A wise man proportions his belief to the evidence.”"},
+  {key:"falsifiability", name:"Falsifiability", who:"Popper",
+   test:"Has the person said what observation or outcome would show the claim is wrong?",
+   source:"Popper: a claim that no conceivable event could refute is not testable."},
+  {key:"otherside", name:"The other side", who:"Mill",
+   test:"Can the person state the strongest opposing view fairly, in a form its holders would accept?",
+   source:"Mill: “He who knows only his own side of the case knows little of that.”"},
+  {key:"humility", name:"Self-knowledge", who:"Socrates & Confucius",
+   test:"Does the person separate what they know from what they assume, and hold the claim with calibrated confidence?",
+   source:"Socratic wisdom of knowing what one does not know; Confucius, Analects 2.17."}
+];
+
+// The Socratic arc the conversation moves through.
+const STAGES = [
+  {key:"definition", label:"Define", hint:"ti esti: what is it? pin down the terms"},
+  {key:"examination", label:"Examine", hint:"test the claim against cases, reasons and evidence"},
+  {key:"elenchus", label:"Refute", hint:"elenchus: surface tensions, counterexamples, the other side"},
+  {key:"aporia", label:"Admit", hint:"aporia: name honestly what is still unresolved"},
+  {key:"reformulation", label:"Rebuild", hint:"state a sharper claim that survives the tests"}
+];
+
+const MODES = {
+  Clarify:   {blurb:"Make it precise", goal:"Make the claim precise. Spend most questions on Definition and scope."},
+  Strengthen:{blurb:"Find its best case", goal:"Help the person build the strongest version of their own claim: their best reasons, the weakest link, what would make it more defensible. Lean on Evidence and Consistency."},
+  Test:      {blurb:"Pressure-test it", goal:"Pressure-test the claim. Lean on Falsifiability, The other side, and Socratic counterexamples."},
+  Explore:   {blurb:"Widen the view", goal:"Widen the thinking: implications, second-order effects, alternative framings. Use Descartes' method of dividing a problem into parts."},
+  Decide:    {blurb:"Reach a call", goal:"Help the person reach a decision: options, criteria, trade-offs, reversibility, what new information would change their mind. Aristotle's practical wisdom (phronesis) applies."}
+};
+
+const EXAMPLES = [
+  {mode:"Test", text:"A flat per-unit fee is fairer to small sellers than a percentage-of-price fee."},
+  {mode:"Decide", text:"I should move into a sales-facing role in the next year rather than stay a product manager."},
+  {mode:"Clarify", text:"AI tools are making people worse at thinking for themselves."},
+  {mode:"Strengthen", text:"Teams that write six-page memos make better decisions than teams that use slide decks."}
+];
+
+const BANDS = [
+  [0,"Not yet examined"],[1,"Opinion"],[10,"Argument"],[17,"Examined claim"],[24,"Defensible position"]
+];
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const STORE = "whetstone.session.v2", KEYSTORE = "whetstone.apikey";
+let state = fresh(), ctl = null, busy = false;
+let sampleFn = null, downloads = null;
+const inClaude = !!(window.claude && window.claude.use);
+
+function fresh(){ return {mode:"Clarify", claim0:"", turns:[], versions:[], assumptions:[], scores:{}, stage:"definition", phase:"start", summary:null, fast:false}; }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE)||"null"); return s && s.claim0 ? s : null; }catch(e){ return null; } }
+function getKey(){ try{ return localStorage.getItem(KEYSTORE)||""; }catch(e){ return ""; } }
+
+/* ---------- engines ---------- */
+if (inClaude){
+  claude.use("sample").then(s => { sampleFn = s; if(!s) $("unavail").hidden = false; });
+  claude.use("downloads").then(d => { downloads = d; $("dlBtn").hidden = !d; });
+} else {
+  $("dlBtn").hidden = false;
+  if (!CONFIG.proxyUrl){ $("keyBtn").hidden = false; if (!getKey()) $("keyPanel").hidden = false; }
+  else $("privacy").hidden = false;
+}
+$("keyBtn").onclick = () => { $("keyPanel").hidden = !$("keyPanel").hidden; };
+$("keySave").onclick = () => { const k=$("keyIn").value.trim(); if(!k) return; try{ localStorage.setItem(KEYSTORE,k); }catch(e){} $("keyIn").value=""; $("keyPanel").hidden=true; };
+$("keyClear").onclick = () => { try{ localStorage.removeItem(KEYSTORE); }catch(e){} keyNote("Removed."); };
+function keyNote(t){ const n=$("keyNote"); n.textContent=t; n.hidden=false; setTimeout(()=>n.hidden=true,2500); }
+
+function parseJSON(text){
+  try{ return JSON.parse(text); }catch(e){}
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a>=0 && b>a){ try{ return JSON.parse(text.slice(a,b+1)); }catch(e){} }
+  throw {code:"invalid_json"};
+}
+
+async function ask(prompt, {signal, maxTokens}){
+  if (inClaude){
+    const s = sampleFn || await claude.use("sample");
+    if (!s) throw {code:"sampling_disabled"};
+    return s.json(prompt, {signal, cache:false, modelTier: state.fast ? "quick" : "default"});
+  }
+  const model = state.fast ? CONFIG.models.fast : CONFIG.models.deep;
+  const body = JSON.stringify({model, max_tokens:maxTokens||1200, messages:[{role:"user", content:prompt}]});
+  let res;
+  try{
+    if (CONFIG.proxyUrl){
+      res = await fetch(CONFIG.proxyUrl, {method:"POST", headers:{"content-type":"application/json"}, signal,
+        body: JSON.stringify({prompt, fast: !!state.fast, maxTokens: maxTokens||1200})});
+    } else {
+      const key = getKey();
+      if (!key){ $("keyPanel").hidden = false; throw {code:"no_key"}; }
+      res = await fetch("https://api.anthropic.com/v1/messages", {method:"POST", signal, body, headers:{
+        "content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
+    }
+  }catch(e){ if (e && e.name==="AbortError") throw {code:"cancelled"}; if (e && e.code) throw e; throw {code:"network"}; }
+  if (res.status===401 || res.status===403) throw {code:"bad_key"};
+  if (res.status===429 || res.status===529) throw {code:"rate_limited"};
+  if (!res.ok) throw {code:"upstream_error"};
+  const data = await res.json();
+  const text = CONFIG.proxyUrl ? String(data.text||"") : (data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");
+  return parseJSON(text);
+}
+
+/* ---------- start view ---------- */
+Object.entries(MODES).forEach(([name,m]) => {
+  const b = document.createElement("button"); b.className="mode"; b.type="button"; b.dataset.mode=name;
+  const t=document.createElement("b"); t.textContent=name; const s=document.createElement("small"); s.textContent=m.blurb;
+  b.append(t,s); b.onclick=()=>setMode(name); $("modes").appendChild(b);
+});
+function setMode(name){ state.mode=name; [...$("modes").children].forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===name)); }
+setMode("Clarify");
+
+EXAMPLES.forEach(ex => {
+  const b=document.createElement("button"); b.className="ex"; b.type="button";
+  const sm=document.createElement("small"); sm.textContent=ex.mode;
+  b.append(sm, document.createTextNode(ex.text));
+  b.onclick=()=>{ $("claimIn").value=ex.text; setMode(ex.mode); $("claimIn").focus(); };
+  $("examples").appendChild(b);
+});
+LENSES.forEach(l => {
+  const li=document.createElement("li"); const b=document.createElement("b"); b.textContent=l.name;
+  const sm=document.createElement("small"); sm.textContent=l.who; b.appendChild(sm);
+  const sp=document.createElement("span"); sp.textContent=l.test; li.append(b,sp); $("lensList").appendChild(li);
+});
+
+const saved = load();
+if (saved && saved.phase!=="start" && saved.scores) $("resumeBtn").hidden=false;
+$("resumeBtn").onclick=()=>{ state=saved; $("fastIn").checked=!!state.fast; renderAll(); };
+
+$("startBtn").onclick = async () => {
+  const c=$("claimIn").value.trim();
+  if(!c){ $("claimIn").focus(); $("claimIn").placeholder="Type one idea, claim, or argument first."; return; }
+  const m=state.mode; state=fresh(); state.mode=m; state.claim0=c; state.fast=$("fastIn").checked;
+  state.versions=[c]; state.phase="session"; renderAll(); save(); await botTurn();
+};
+
+/* ---------- prompts ---------- */
+function transcript(){
+  return state.turns.map(t => t.role==="user" ? "PERSON: "+t.text : "COACH: "+t.data.question).join("\n");
+}
+function lensBlock(){ return LENSES.map(l=>`- ${l.key} (${l.name}, after ${l.who}): ${l.test}`).join("\n"); }
+function turnPrompt(extra){
+  const n = state.turns.filter(t=>t.role==="user").length;
+  return `You are the coach inside Whetstone, a critical-thinking tool built on the Socratic method. You help the person examine THEIR OWN idea until it is clear, consistent, and defensible.
+
+How you interact (the Socratic method):
+- Like Socrates, you profess no answer. Never give your opinion, verdict, facts, examples, or arguments. Never write or rewrite the argument for them. Only ask.
+- Ask exactly ONE question, under 35 words, in plain modern language. No compound questions.
+- Move through the Socratic arc in order, but only advance when the person has earned it:
+${STAGES.map(s=>`  ${s.key}: ${s.hint}`).join("\n")}
+- Draw each question from one of these philosophers' tools, and name it in "move" and "who":
+  Socrates (definition, counterexample, elenchus: show a tension between two things the person said), Aristotle (premises and conclusion, non-contradiction, practical wisdom), Descartes (doubt, divide the problem into parts), Hume (what evidence, is confidence proportioned to it, cause vs correlation), Popper (what would prove it wrong), Mill (state the strongest opposing view), Kant (would this hold if everyone acted on it; only for ethical claims), Confucius (what do you actually know vs assume).
+- When you see a contradiction between two things the person said, quote both briefly and ask which one they keep. That is the elenchus.
+- If the person asks you to answer or decide for them, decline in a few words in "reflect" and hand the thinking back with a question.
+- "reflect" mirrors the person's last answer in under 20 words using their words. No praise. "" on the first turn.
+- "paths": normally []. If the person says they are stuck, or gives two short or vague answers in a row, give exactly two contrasting directions, each phrased as a question.
+- After about ${CONFIG.wrapUpNudgeAfter} exchanges, move to reformulation and mention in "reflect" that wrapping up or taking a break is a good option.
+- If the person shares personal distress, stop examining. Use "reflect" to acknowledge it kindly and ask whether they have someone they trust to talk to.
+
+How you score (update every turn, judging the CURRENT state of the person's thinking, 0-5 each):
+${lensBlock()}
+Scale: 0 = not yet examined in this conversation; 1 = absent or contradicted; 2 = weak; 3 = adequate; 4 = strong; 5 = exemplary, would satisfy that philosopher. Be strict: an unexamined first claim usually scores 0-2 on most tests. Scores may go DOWN if an answer reveals a problem.
+
+Also return:
+- "claim_now": the person's current claim in at most 30 words, built ONLY from words and ideas the person has stated.
+- "assumption": one NEW unstated assumption their reasoning relies on, neutral, under 15 words, or "". Already listed: ${state.assumptions.length ? state.assumptions.map(a=>'"'+a+'"').join("; ") : "none"}.
+
+Mode: ${state.mode}. ${MODES[state.mode].goal}
+Original claim: "${state.claim0}"
+Current stage: ${state.stage}. Exchanges so far: ${n}.
+
+Conversation:
+${transcript() || "(none yet: ask your opening question, normally a Socratic definition question)"}
+${extra||""}
+
+Reply with only this JSON object and no other text:
+{"stage":"definition","move":"Definition","who":"Socrates","reflect":"","question":"...","paths":[],"assumption":"","claim_now":"...","scores":{"definition":1,"consistency":0,"evidence":0,"falsifiability":0,"otherside":0,"humility":0}}`;
+}
+function summaryPrompt(){
+  return `You are closing a Whetstone session, a Socratic critical-thinking exercise. Use ONLY ideas the person stated. Add no arguments, facts or verdicts of your own. Write in second person ("you"), plainly.
+
+Score the person's thinking as it now stands, 0-5 on each test, with a one-sentence reason grounded in what they said:
+${lensBlock()}
+Scale: 0 not examined, 1 absent or contradicted, 2 weak, 3 adequate, 4 strong, 5 exemplary. Be strict and fair.
+
+Mode: ${state.mode}
+Original claim: "${state.claim0}"
+Claim versions: ${state.versions.map((v,i)=>`v${i+1}: "${v}"`).join(" | ")}
+Assumptions surfaced: ${state.assumptions.join("; ") || "none"}
+
+Conversation:
+${transcript()}
+
+Reply with only this JSON object:
+{"landed":"their claim as it now stands, 1-2 sentences, their words","changed":"2-3 sentences on how it shifted","strongest":"1-2 sentences on the best-supported part, citing their reasons","scores":{"definition":{"score":3,"why":"..."},"consistency":{"score":3,"why":"..."},"evidence":{"score":2,"why":"..."},"falsifiability":{"score":1,"why":"..."},"otherside":{"score":2,"why":"..."},"humility":{"score":3,"why":"..."}},"assumptions":["up to 4"],"pressure":["up to 4 open weaknesses"],"questions":["3-5 questions to keep thinking about"]}`;
+}
+
+/* ---------- turns ---------- */
+const ERR = {
+  not_granted:"Claude access was not allowed for this page. Reload to be asked again.",
+  sampling_disabled:"Sign in to Claude to run a session on this page.",
+  rate_limited:"Whetstone has hit its free usage limit for now. Wait a few minutes, then retry.",
+  session_expired:"Your sign-in expired. Sign in again, then retry.",
+  refused:"That turn was declined. Try rephrasing what you sent.",
+  invalid_json:"The reply came back malformed.",
+  prompt_too_large:"This session is too long to continue. Wrap up and start a new one.",
+  no_key:"Add an Anthropic API key above to run sessions.",
+  bad_key:"The API key was rejected. Check it under “API key”.",
+  network:"Could not reach the model. Check your connection."
+};
+const errCopy = c => ERR[c] || "Something interrupted the reply.";
+const clamp = v => Math.max(0, Math.min(5, Math.round(Number(v)||0)));
+
+async function botTurn(extra){
+  setBusy(true); const th=addThinking(); ctl=new AbortController();
+  try{
+    const d = await ask(turnPrompt(extra), {signal:ctl.signal});
+    th.remove();
+    if (!d || typeof d.question!=="string") throw {code:"invalid_json"};
+    const clean = {
+      stage: STAGES.some(s=>s.key===d.stage) ? d.stage : state.stage,
+      move:String(d.move||"Question"), who:String(d.who||""), reflect:String(d.reflect||""), question:String(d.question),
+      paths:Array.isArray(d.paths)?d.paths.slice(0,2).map(String):[],
+      assumption:String(d.assumption||"").trim(), claim_now:String(d.claim_now||"").trim()
+    };
+    state.turns.push({role:"bot", data:clean});
+    state.stage = clean.stage;
+    if (d.scores && typeof d.scores==="object") LENSES.forEach(l=>{ if (l.key in d.scores) state.scores[l.key]=clamp(d.scores[l.key]); });
+    if (clean.assumption && !state.assumptions.some(a=>a.toLowerCase()===clean.assumption.toLowerCase())) state.assumptions.push(clean.assumption);
+    if (clean.claim_now && clean.claim_now!==state.versions[state.versions.length-1]) state.versions.push(clean.claim_now);
+    save(); renderSession();
+  }catch(e){
+    th.remove(); const c=e&&e.code;
+    if (c==="cancelled") renderSession();
+    else if (["not_granted","sampling_disabled","no_key"].includes(c)) addNote(errCopy(c));
+    else addRetry(errCopy(c), ()=>botTurn(extra));
+  }finally{ setBusy(false); }
+}
+function send(text, extra){
+  text=(text||"").trim(); if(!text||busy) return;
+  state.turns.push({role:"user", text}); $("answer").value=""; save(); renderSession(); botTurn(extra);
+}
+$("sendBtn").onclick=()=>send($("answer").value);
+$("answer").addEventListener("keydown", e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send($("answer").value); } });
+$("stuckBtn").onclick=()=>send("I'm stuck. Give me two different directions to take this.", 'The person is stuck: fill "paths" with two contrasting directions.');
+$("restateBtn").onclick=()=>{ const a=$("answer"); a.value="Let me restate my claim: "; a.focus(); a.setSelectionRange(a.value.length,a.value.length); };
+$("stopBtn").onclick=()=>ctl&&ctl.abort();
+$("wrapBtn").onclick=wrapUp;
+$("backBtn").onclick=()=>{ state.phase="session"; save(); renderAll(); };
+$("newBtn").onclick=$("new2Btn").onclick=()=>{ if(ctl) ctl.abort(); state=fresh(); try{localStorage.removeItem(STORE);}catch(e){} $("claimIn").value=""; $("resumeBtn").hidden=true; renderAll(); };
+
+async function wrapUp(){
+  if (busy) return;
+  if (!state.turns.some(t=>t.role==="user")){ addNote("Answer at least one question before wrapping up."); return; }
+  setBusy(true); const th=addThinking("Scoring your thinking"); ctl=new AbortController();
+  try{
+    const d = await ask(summaryPrompt(), {signal:ctl.signal, maxTokens:2000});
+    th.remove();
+    const arr = x => Array.isArray(x) ? x.map(String) : [];
+    const sc = {};
+    LENSES.forEach(l=>{ const v=(d.scores||{})[l.key]||{}; sc[l.key]={score:clamp(v.score), why:String(v.why||"")}; });
+    state.summary={landed:String(d.landed||""), changed:String(d.changed||""), strongest:String(d.strongest||""), scores:sc, assumptions:arr(d.assumptions), pressure:arr(d.pressure), questions:arr(d.questions)};
+    state.phase="summary"; save(); renderAll();
+  }catch(e){ th.remove(); const c=e&&e.code; if(c!=="cancelled") addRetry(errCopy(c), wrapUp); }
+  finally{ setBusy(false); }
+}
+
+/* ---------- rendering ---------- */
+function setBusy(b){ busy=b; ["sendBtn","stuckBtn","wrapBtn"].forEach(id=>$(id).disabled=b); $("stopBtn").hidden=!b; }
+function addThinking(label){ const d=document.createElement("div"); d.className="thinking"; d.innerHTML="<i></i>"; d.append(label||"Considering your answer"); $("log").appendChild(d); d.scrollIntoView({block:"nearest"}); return d; }
+function addNote(t){ const n=document.createElement("p"); n.className="note"; n.textContent=t; $("log").appendChild(n); }
+function addRetry(t, fn){ const n=document.createElement("p"); n.className="note"; n.textContent=t+" "; const b=document.createElement("button"); b.className="linkbtn"; b.textContent="Retry"; b.onclick=()=>{ n.remove(); fn(); }; n.appendChild(b); $("log").appendChild(n); }
+function total(scores){ return LENSES.reduce((a,l)=>a+(Number(scores[l.key])||0),0); }
+function band(t, any){ if(!any) return BANDS[0][1]; let r=BANDS[1][1]; BANDS.slice(1).forEach(([min,label])=>{ if(t>=min) r=label; }); return r; }
+
+function renderStages(){
+  const el=$("stages"); el.textContent="";
+  const idx=STAGES.findIndex(s=>s.key===state.stage);
+  STAGES.forEach((s,i)=>{ const li=document.createElement("li"); li.textContent=s.label; li.title=s.hint; if(i<idx) li.className="done"; if(i===idx){ li.className="now"; li.setAttribute("aria-current","step"); } el.appendChild(li); });
+}
+function renderSession(){
+  renderStages();
+  const log=$("log"); log.textContent="";
+  const op=document.createElement("div"); op.className="msg me"; op.textContent=state.claim0; log.appendChild(op);
+  const lastBot=state.turns.map((t,i)=>t.role==="bot"?i:-1).filter(i=>i>=0).pop();
+  state.turns.forEach((t,i)=>{
+    if (t.role==="user"){ const d=document.createElement("div"); d.className="msg me"; d.textContent=t.text; log.appendChild(d); return; }
+    const d=document.createElement("div"); d.className="msg bot";
+    const mv=document.createElement("div"); mv.className="move"; mv.textContent=t.data.move;
+    if (t.data.who){ const w=document.createElement("span"); w.textContent=" · after "+t.data.who; mv.appendChild(w); }
+    d.appendChild(mv);
+    if (t.data.reflect){ const r=document.createElement("p"); r.className="reflect"; r.textContent=t.data.reflect; d.appendChild(r); }
+    const q=document.createElement("p"); q.className="q"; q.textContent=t.data.question; d.appendChild(q);
+    if (i===lastBot && t.data.paths.length){
+      const ps=document.createElement("div"); ps.className="paths";
+      t.data.paths.forEach(p=>{ const b=document.createElement("button"); b.className="path"; b.type="button"; b.textContent=p; b.onclick=()=>send("Let's take this direction: "+p); ps.appendChild(b); });
+      d.appendChild(ps);
+    }
+    log.appendChild(d);
+  });
+  const n=state.turns.filter(t=>t.role==="user").length;
+  if (n>=CONFIG.wrapUpNudgeAfter) addNote(`${n} rounds in. A good point to wrap up and get your score, or to step away and come back. The session is saved in this browser.`);
+  renderLedger();
+  requestAnimationFrame(()=>{ const l=log.lastElementChild; if(l) l.scrollIntoView({block:"nearest"}); });
+}
+function renderLedger(){
+  $("claimNow").textContent=state.versions[state.versions.length-1]||state.claim0;
+  const s=state.scores||{}, any=Object.keys(s).length>0, t=total(s);
+  $("total").firstChild.nodeValue = any ? String(t) : "–";
+  $("band").textContent=band(t,any);
+  $("ledgerMini").textContent = any ? `${t}/30 · ${band(t,any)}` : "";
+  const m=$("meters"); m.textContent="";
+  LENSES.forEach(l=>{
+    const v=Number(s[l.key])||0;
+    const row=document.createElement("div"); row.className="meter"; row.title=l.source;
+    const lab=document.createElement("span"); lab.className="lab"; lab.textContent=l.name; const w=document.createElement("small"); w.textContent=l.who; lab.appendChild(w);
+    const bar=document.createElement("div"); bar.className="bar"; const fill=document.createElement("span"); fill.style.width=(v/5*100)+"%"; bar.appendChild(fill);
+    const o=document.createElement("output"); o.textContent = v ? v+"/5" : "–";
+    row.append(lab,bar,o); m.appendChild(row);
+  });
+  const vs=$("versions"); vs.textContent="";
+  state.versions.forEach((v,i)=>{ const li=document.createElement("li"); const b=document.createElement("b"); b.textContent="v"+(i+1); const sp=document.createElement("span"); sp.textContent=v; li.append(b,sp); vs.appendChild(li); });
+  const as=$("assume"); as.textContent="";
+  if (!state.assumptions.length){ const li=document.createElement("li"); li.className="empty"; li.textContent="None yet. They appear as the questions dig in."; as.appendChild(li); }
+  else state.assumptions.forEach(a=>{ const li=document.createElement("li"); li.textContent=a; as.appendChild(li); });
+}
+function fillList(el, arr){ el.textContent=""; (arr.length?arr:["None noted"]).forEach(x=>{ const li=document.createElement("li"); li.textContent=x; el.appendChild(li); }); }
+function pips(n){ return "●".repeat(n)+"○".repeat(5-n); }
+function renderSummary(){
+  const s=state.summary; if(!s) return;
+  const n=state.turns.filter(t=>t.role==="user").length;
+  $("sumMeta").textContent=`${state.mode} session · ${n} exchange${n===1?"":"s"} · ${state.versions.length} claim version${state.versions.length===1?"":"s"}`;
+  $("sLanded").textContent=s.landed; $("sChanged").textContent=s.changed; $("sStrong").textContent=s.strongest;
+  const flat={}; LENSES.forEach(l=>flat[l.key]=s.scores[l.key].score); const t=total(flat);
+  $("sTotal").innerHTML=""; $("sTotal").append(String(t)); const sm=document.createElement("small"); sm.textContent="/30"; $("sTotal").appendChild(sm);
+  $("sBand").textContent=band(t,true);
+  const rows=$("sRows"); rows.textContent="";
+  LENSES.forEach(l=>{
+    const r=document.createElement("div"); r.className="sc-row";
+    const b=document.createElement("b"); b.textContent=l.name; const w=document.createElement("small"); w.textContent=l.who; b.appendChild(w);
+    const p=document.createElement("div"); p.className="pips"; p.textContent=pips(s.scores[l.key].score); p.setAttribute("aria-label", s.scores[l.key].score+" out of 5");
+    const sp=document.createElement("span"); sp.textContent=s.scores[l.key].why;
+    r.append(b,p,sp); rows.appendChild(r);
+  });
+  fillList($("sAssume"),s.assumptions); fillList($("sPressure"),s.pressure); fillList($("sQs"),s.questions);
+}
+function summaryText(){
+  const s=state.summary, L=a=>a.map(x=>"- "+x).join("\n");
+  const flat={}; LENSES.forEach(l=>flat[l.key]=s.scores[l.key].score); const t=total(flat);
+  const card=LENSES.map(l=>`- **${l.name}** (${l.who}): ${s.scores[l.key].score}/5. ${s.scores[l.key].why}`).join("\n");
+  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Mode:** ${state.mode}\n**Thinking score:** ${t}/30 (${band(t,true)})\n\n## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nWhetstone, created by Jukta Basu Mallik\n`;
+}
+function flash(m){ const n=$("sumNote"); n.textContent=m; n.hidden=false; setTimeout(()=>n.hidden=true,3000); }
+$("copyBtn").onclick=()=>{ const t=summaryText(); if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>flash("Copied"),()=>flash("Copy was blocked here. Select the text above instead.")); else flash("Copy was blocked here. Select the text above instead."); };
+$("dlBtn").onclick=async()=>{
+  const t=summaryText();
+  if (inClaude){ if(!downloads) return; try{ await downloads.save({filename:"whetstone-summary.md", data:t}); flash("Saved"); }catch(e){ if(e&&e.code!=="cancelled") flash("The file was not saved."); } return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"})); a.download="whetstone-summary.md"; document.body.appendChild(a); a.click(); a.remove();
+};
+
+function renderAll(){
+  $("startView").hidden=state.phase!=="start"; $("sessionView").hidden=state.phase!=="session"; $("summaryView").hidden=state.phase!=="summary";
+  $("newBtn").hidden=state.phase==="start";
+  if(state.phase==="session") renderSession();
+  if(state.phase==="summary") renderSummary();
+  window.scrollTo(0,0);
+}
+if (window.matchMedia("(max-width:880px)").matches) $("ledgerDetails").open=false;
+renderAll();
+})();
+</script>
+
+</body></html>
