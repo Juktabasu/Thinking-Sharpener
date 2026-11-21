@@ -1,6 +1,6 @@
 # Design notes
 
-How Whetstone gets a language model to act as a Socratic coach rather than an answer engine, and the trade-offs behind each choice.
+How Thinking Sharpener gets a language model to act as a Socratic coach rather than an answer engine, and the trade-offs behind each choice.
 
 ## 1. The core constraint: the model must not answer
 

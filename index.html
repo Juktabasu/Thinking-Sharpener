@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Whetstone</title>
+<title>Thinking Sharpener</title>
 <meta name="author" content="Jukta Basu Mallik">
-<meta name="description" content="Whetstone, by Jukta Basu Mallik: a Socratic thinking coach that asks, never answers, and scores your reasoning against six philosophical tests.">
+<meta name="description" content="Thinking Sharpener, by Jukta Basu Mallik: a Socratic thinking coach that asks, never answers, and scores your reasoning against six philosophical tests.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -168,7 +168,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="name">Whetstone</div>
+      <div class="name">Thinking Sharpener</div>
       <div class="by">Created by <b>Jukta Basu Mallik</b></div>
     </div>
     <div class="toplinks">
@@ -181,7 +181,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 
   <div class="keypanel" id="keyPanel" hidden>
     <label class="eyebrow" for="keyIn" style="margin:0">Anthropic API key</label>
-    <p>This copy of Whetstone runs on your own Anthropic API key. It is kept only in this browser and sent only to Anthropic.</p>
+    <p>This copy of Thinking Sharpener runs on your own Anthropic API key. It is kept only in this browser and sent only to Anthropic.</p>
     <input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-...">
     <div class="tools"><button class="btn primary" id="keySave">Save key</button><button class="chip" id="keyClear">Remove key</button><span class="note" id="keyNote" hidden></span></div>
   </div>
@@ -190,7 +190,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
   <section id="startView" class="start">
     <div>
       <h1>State one idea. Examine it until it is <em>clear, consistent, and defensible.</em></h1>
-      <p class="lede">Whetstone works the way Socrates did: it asks, it never answers. One question at a time, it tests your claim against six standards from the history of philosophy and scores how well your thinking holds up.</p>
+      <p class="lede">Thinking Sharpener works the way Socrates did: it asks, it never answers. One question at a time, it tests your claim against six standards from the history of philosophy and scores how well your thinking holds up.</p>
       <label class="eyebrow" for="claimIn">Your idea, claim, or argument</label>
       <textarea id="claimIn" placeholder="e.g. Remote-first teams ship faster than co-located teams."></textarea>
       <div class="modes" id="modes" role="group" aria-label="Session mode"></div>
@@ -283,7 +283,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
   </section>
 
   <footer>
-    <span>Whetstone © 2026 Jukta Basu Mallik · v1.2</span>
+    <span>Thinking Sharpener © 2026 Jukta Basu Mallik · v1.2</span>
     <span>A thinking aid for practice, not advice. Sessions stay in this browser.</span>
   </footer>
 </div>
@@ -291,7 +291,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 <script>
 (() => {
 /* =====================================================================
-   WHETSTONE CONFIG: edit this block to tune the tool.
+   THINKING SHARPENER CONFIG: edit this block to tune the tool.
    ===================================================================== */
 const CONFIG = {
   // Optional server route that holds an API key. Left "" for static hosting
@@ -356,7 +356,7 @@ const BANDS = [
 /* ===================================================================== */
 
 const $ = id => document.getElementById(id);
-const STORE = "whetstone.session.v2", KEYSTORE = "whetstone.apikey";
+const STORE = "thinking-sharpener.session.v2", KEYSTORE = "thinking-sharpener.apikey";
 let state = fresh(), ctl = null, busy = false;
 let sampleFn = null, downloads = null;
 const inClaude = !!(window.claude && window.claude.use);
@@ -461,7 +461,7 @@ function transcript(){
 function lensBlock(){ return LENSES.map(l=>`- ${l.key} (${l.name}, after ${l.who}): ${l.test}`).join("\n"); }
 function turnPrompt(extra){
   const n = state.turns.filter(t=>t.role==="user").length;
-  return `You are the coach inside Whetstone, a critical-thinking tool built on the Socratic method. You help the person examine THEIR OWN idea until it is clear, consistent, and defensible.
+  return `You are the coach inside Thinking Sharpener, a critical-thinking tool built on the Socratic method. You help the person examine THEIR OWN idea until it is clear, consistent, and defensible.
 
 How you interact (the Socratic method):
 - Like Socrates, you profess no answer. Never give your opinion, verdict, facts, examples, or arguments. Never write or rewrite the argument for them. Only ask.
@@ -497,7 +497,7 @@ Reply with only this JSON object and no other text:
 {"stage":"definition","move":"Definition","who":"Socrates","reflect":"","question":"...","paths":[],"assumption":"","claim_now":"...","scores":{"definition":1,"consistency":0,"evidence":0,"falsifiability":0,"otherside":0,"humility":0}}`;
 }
 function summaryPrompt(){
-  return `You are closing a Whetstone session, a Socratic critical-thinking exercise. Use ONLY ideas the person stated. Add no arguments, facts or verdicts of your own. Write in second person ("you"), plainly.
+  return `You are closing a Thinking Sharpener session, a Socratic critical-thinking exercise. Use ONLY ideas the person stated. Add no arguments, facts or verdicts of your own. Write in second person ("you"), plainly.
 
 Score the person's thinking as it now stands, 0-5 on each test, with a one-sentence reason grounded in what they said:
 ${lensBlock()}
@@ -519,7 +519,7 @@ Reply with only this JSON object:
 const ERR = {
   not_granted:"Claude access was not allowed for this page. Reload to be asked again.",
   sampling_disabled:"Sign in to Claude to run a session on this page.",
-  rate_limited:"Whetstone has hit its free usage limit for now. Wait a few minutes, then retry.",
+  rate_limited:"Thinking Sharpener has hit its free usage limit for now. Wait a few minutes, then retry.",
   session_expired:"Your sign-in expired. Sign in again, then retry.",
   refused:"That turn was declined. Try rephrasing what you sent.",
   invalid_json:"The reply came back malformed.",
@@ -668,14 +668,14 @@ function summaryText(){
   const s=state.summary, L=a=>a.map(x=>"- "+x).join("\n");
   const flat={}; LENSES.forEach(l=>flat[l.key]=s.scores[l.key].score); const t=total(flat);
   const card=LENSES.map(l=>`- **${l.name}** (${l.who}): ${s.scores[l.key].score}/5. ${s.scores[l.key].why}`).join("\n");
-  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Mode:** ${state.mode}\n**Thinking score:** ${t}/30 (${band(t,true)})\n\n## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nWhetstone, created by Jukta Basu Mallik\n`;
+  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Mode:** ${state.mode}\n**Thinking score:** ${t}/30 (${band(t,true)})\n\n## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nThinking Sharpener, created by Jukta Basu Mallik\n`;
 }
 function flash(m){ const n=$("sumNote"); n.textContent=m; n.hidden=false; setTimeout(()=>n.hidden=true,3000); }
 $("copyBtn").onclick=()=>{ const t=summaryText(); if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>flash("Copied"),()=>flash("Copy was blocked here. Select the text above instead.")); else flash("Copy was blocked here. Select the text above instead."); };
 $("dlBtn").onclick=async()=>{
   const t=summaryText();
-  if (inClaude){ if(!downloads) return; try{ await downloads.save({filename:"whetstone-summary.md", data:t}); flash("Saved"); }catch(e){ if(e&&e.code!=="cancelled") flash("The file was not saved."); } return; }
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"})); a.download="whetstone-summary.md"; document.body.appendChild(a); a.click(); a.remove();
+  if (inClaude){ if(!downloads) return; try{ await downloads.save({filename:"thinking-sharpener-summary.md", data:t}); flash("Saved"); }catch(e){ if(e&&e.code!=="cancelled") flash("The file was not saved."); } return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"})); a.download="thinking-sharpener-summary.md"; document.body.appendChild(a); a.click(); a.remove();
 };
 
 function renderAll(){

@@ -1,16 +1,16 @@
-# Whetstone
+# Thinking Sharpener
 
 **A Socratic thinking coach built on Claude. It asks, it never answers.**
 
-State one idea, claim, or argument. Whetstone asks one question at a time and scores how well your reasoning holds up against six tests from the history of philosophy. You leave with a sharper claim, the assumptions it rests on, and the questions it still has to answer.
+State one idea, claim, or argument. Thinking Sharpener asks one question at a time and scores how well your reasoning holds up against six tests from the history of philosophy. You leave with a sharper claim, the assumptions it rests on, and the questions it still has to answer.
 
-**[Try it live →](https://juktabasu.github.io/whetstone/)** (bring your own Anthropic API key; it stays in your browser)
+**[Try it live →](https://juktabasu.github.io/Thinking-Sharpener/)** (bring your own Anthropic API key; it stays in your browser)
 
-![Whetstone start screen](docs/screenshot.png)
+![Thinking Sharpener start screen](docs/screenshot.png)
 
 ## Why I built it
 
-Most AI tools hand you an answer. That works for facts and fails for judgment. When I'm weighing a strategy call, a pricing argument, or a career decision, the answer itself matters less than whether my reasoning would hold up under questions. Whetstone flips the usual pattern: the model is told never to answer, only to question, and to score the person's thinking rather than produce its own.
+Most AI tools hand you an answer. That works for facts and fails for judgment. When I'm weighing a strategy call, a pricing argument, or a career decision, the answer itself matters less than whether my reasoning would hold up under questions. Thinking Sharpener flips the usual pattern: the model is told never to answer, only to question, and to score the person's thinking rather than produce its own.
 
 ## How it works
 
@@ -48,8 +48,8 @@ Score bands: **Opinion** (1–9) → **Argument** (10–16) → **Examined claim
 ## Run it yourself
 
 ```bash
-git clone https://github.com/Juktabasu/whetstone.git
-cd whetstone
+git clone https://github.com/Juktabasu/Thinking-Sharpener.git
+cd Thinking-Sharpener
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
