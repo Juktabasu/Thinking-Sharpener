@@ -36,7 +36,7 @@ The UI shows the stage as a progress bar, so the person can see where the examin
 
 ## 3. Each question comes from a named move
 
-Every turn returns a `move`: an id from the 42-move library (§10), for example `premortem`. The client checks the id against the library. It then shows the move's name and source, for example *"Pre-mortem · after Gary Klein"*, with the full citation on hover. An unknown id falls back to the raw text the model wrote, or to "Question". This does three things:
+Every turn returns a `move`: an id from the 60-move library (§10, §15), for example `premortem`. The client checks the id against the library. It then shows the move's name and source, for example *"Pre-mortem · after Gary Klein"*, with the full citation on hover. An unknown id falls back to the raw text the model wrote, or to "Question". This does three things:
 
 1. It forces the model to pick a deliberate technique instead of a generic follow-up.
 2. It teaches the person the toolkit, so they can run these moves on themselves later.
@@ -66,8 +66,8 @@ Every reply is one flat JSON object. The contract is kept short because the prod
 
 | Prompt | Reply fields |
 |---|---|
-| Turn | `claim_type, stage, move, reflect, question, challenge{id,dim,text}, updates[{id,status}], new_info, paths, assumption, claim_now, scores{7}, ready_for_verdict` |
-| Verdict | `soundness, headline, reasons[{dim,ok,why}], caveats, strongest, would_change` |
+| Turn | `claim_type, decision_shape, stage, move, reflect, question, challenge{id,dim,text}, updates[{id,status}], new_info, paths, assumption, claim_now, scores{7}, ready_for_verdict` |
+| Verdict | `soundness, headline, reasons[{dim,ok,why}], caveats, strongest, would_change`, plus `algo` when a decision shape applies (§15) |
 | Summary | `landed, changed, strongest, scores{7:{score,why}}, assumptions, pressure, questions` |
 
 The first line of every prompt is exactly `[thinking-sharpener/v2]`. The free proxy rejects any prompt without it. The client:
@@ -126,11 +126,11 @@ These replace the six single-philosopher lenses of v1, following the research re
 | `assumptions` | Assumptions | Confucius · Argyris · Chesterton · Kahneman · Stanovich |
 | `consequences` | Consequences | Bentham & Mill · Kant · Rawls & Scanlon · Aristotle · Klein · Bezos |
 
-**42 moves.** Each has an id, a name, a short "after" credit, a full source, a question template, the dimensions it feeds and the claim types it suits. Templates never supply content. The person produces the cases, rival explanations and objections; `{placeholders}` are filled only with their words.
+**60 moves** (42, plus 18 from *Algorithms to Live By*, §15). Each has an id, a name, a short "after" credit, a full source, a question template, the dimensions it feeds and the claim types it suits. Templates never supply content. The person produces the cases, rival explanations and objections; `{placeholders}` are filled only with their words.
 
 **Seven claim types:** factual (`empirical`), causal, prediction (`predictive`), ethical (`normative`), decision, conceptual, personal. The client makes a first guess from signal words, so turn 1 already gets fitting moves. The model then classifies the claim on turn 1, and the ledger shows "Claim type: Ethical". The person can change it with the "Change" control, and their choice locks it.
 
-**Compact prompts.** Each turn prompt lists only 10–16 moves: the claim type's priority moves, then the mode's typical moves, then six general moves (`define_terms`, `elenchus`, `know_vs_assume`, `steelman`, `rebuttal_conditions`, `crux`). Moves that do not suit the claim type are filtered out, and the list stops at 16. A first-turn prompt is about 8,300 characters.
+**Compact prompts.** Each turn prompt lists only 10–16 moves: the claim type's priority moves, then the decision shape's frames (§15), then the mode's typical moves, then six general moves (`define_terms`, `elenchus`, `know_vs_assume`, `steelman`, `rebuttal_conditions`, `crux`). Moves that do not suit the claim type are filtered out, and the list stops at 16 (`maxMovesInPrompt`). When it would run over, the shape's first four frames (`framesInPrompt`) and the three core Socratic moves (`define_terms`, `elenchus`, `know_vs_assume`) keep their place and the rest fill in order. A first-turn prompt is about 8,300 characters for an ethical claim and about 9,000 for a decision claim with a shape.
 
 ## 11. Challenge ledger
 
@@ -204,6 +204,8 @@ The model's `ready_for_verdict` flag is one weighted input (−0.1), never the d
 
 **Readout.** The ledger shows "Value of pushing further" as High (net ≥ 0.6), Medium (≥ 0.2) or Low, with the net value and the top two reasons. "How this is worked out" expands to show the formula terms, a per-dimension table (score, chance, gain) and the remaining signals. Reasons are plain, data-based sentences, for example: "Last 2 answers moved the scores by 0 points (total 17 → 17 of 35).", "Evidence & calibration pressed twice with no change: parked.", "All 3 priority tests for a Decision claim are at 4+ and no challenge is open."
 
+§15 reads this optimizer through *Algorithms to Live By*: it is a cost-of-search stopping rule, not a 37%-rule problem.
+
 ## 13. Verdict
 
 When the decision is "verdict", the question the model just wrote is held back. Only its `reflect` shows, and its challenge is not raised. The client then calls `verdictPrompt()`, which receives:
@@ -273,6 +275,47 @@ Three synthetic sessions run through the real `reduceTurn()` and `pushbackValue(
 - In B, the session ends as soon as the work is done (5 answers).
 - In A and C, it ends two answers after the gains flatten (7 and 6 answers), well before the 14-answer cap. The cap is still there as a backstop.
 - In C, fatigue (a stuck press, then replies of a few words after long answers) roughly quadruples the cost, so the session stops one answer sooner than in A.
+
+## 15. Decision shapes and the algorithmic check (*Algorithms to Live By*)
+
+Brian Christian & Tom Griffiths' *Algorithms to Live By* (2016) gives each chapter one class of computer-science problem and the human decision rule it yields, valid only under stated assumptions. The research note [research/ALGORITHMS_TO_LIVE_BY.md](research/ALGORITHMS_TO_LIVE_BY.md) holds the chapter-by-chapter rules, their conditions and the sources. Three things from it are in the app; none changes the seven tests or the 35-point scale.
+
+**Decision shapes.** `DECISION_SHAPES` has eight shapes, each with a chapter, cue words, frames (moves) and the rules its check can use:
+
+| Key | Shown as | Frames (first four go in every prompt) | Check rules |
+|---|---|---|---|
+| `stopping` | Optimal stopping · ch. 1 | look_then_leap, can_go_back, search_threshold, reversibility, value_of_information, process_vs_outcome | look_then_leap, search_threshold |
+| `explore_exploit` | Explore / exploit · ch. 2 | time_horizon, untested_option, regret_min, value_of_information, opportunity_cost, local_peak | explore_horizon |
+| `ordering` | Scheduling · ch. 5 | schedule_metric, switching_cost, relax_constraint, proxy_metric, opportunity_cost | schedule |
+| `prediction` | Prediction (Bayes) · ch. 6 | prior_shape, track_record, recency_check, base_rate, calibrate, holdout, cascade_check | laplace, copernican, prior_rule, overfit, cascade |
+| `strategic` | Game theory · ch. 11 | second_order, change_the_game, cascade_check, steelman, universalize | cascade |
+| `constrained` | Relaxation · ch. 8 | relax_constraint, local_peak, proxy_metric, process_vs_outcome, pyramid | overfit |
+| `retry` | Retry or back off · ch. 10 | backoff, track_record, process_vs_outcome, reversibility, premortem | backoff, laplace, quit_rounds |
+| `overload` | Overload · ch. 4–5 | switching_cost, schedule_metric, recency_check, relax_constraint | schedule |
+
+- A shape applies only to `decision`, `predictive` and `personal` claims (`SHAPE_TYPES`).
+- The client makes a first guess with `guessShape()` from cue words, most specific shape first; a prediction with no cue defaults to `prediction`. The turn prompt asks the model for one flat field, `decision_shape` (a key or null). `normShape()` validates it against the keys and a few aliases: a valid key replaces the guess, an explicit null clears it, and a missing or unknown value keeps it.
+- The ledger shows "Decision shape: Explore / exploit · ch. 2" under the claim type, with its own Change control. The person's choice locks it (`shapeLocked`), and the prompt then tells the model to keep it.
+- When a shape applies, the prompt names its frames and tells the coach to ask for the person's own numbers and never supply one.
+- The 18 new moves keep the `MOVES` tuple schema. Their "after" credit carries the chapter ("Look, then leap · after Christian & Griffiths, ch. 1"). Six existing moves (`regret_min`, `value_of_information`, `base_rate`, `calibrate`, `second_order`, `pyramid`) gained a source note instead of a duplicate. `prior_shape` and `track_record` joined the prediction claim type's moves; `time_horizon` and `process_vs_outcome` joined Decide mode's.
+- Session state gained `decisionShape` and `shapeLocked`. Older v3 saves simply have no shape, so the storage key stays `v3`.
+
+**The algorithmic check.** When a shape applies, `verdictPrompt()` lists that shape's rules and asks for one more field, `algo`: a rule id, the person's numbers, their answer on each of the rule's assumptions (true, false or null), and `quotes`, the exact words those came from. The model is told to copy numbers exactly, never estimate, convert, round or compute. `algorithmicCheck()` then works in four steps. It is pure, sits between the OPTIMIZER markers and is unit-tested in `tests/frameworks.test.mjs`.
+
+1. **Quotes.** It keeps a quote only if it appears in what the person typed: the claim and their answers, case and spacing aside, with at least two words. Canned "I'm stuck" text and chosen paths are excluded, because their words come from the coach. With no verified quote, it shows nothing.
+2. **Numbers.** A number counts only if it occurs in a verified quote, as digits or words ("twelve", "twenty-five", "60%", "$2,000"). Each occurrence can back one input only. Words such as a horizon, a unit or a task name must also appear in a verified quote. If any value the model gave for the rule fails this check, the whole check is dropped: a computation built on a misread is worse than none.
+3. **Assumptions.** If a required assumption is false, the check gives that rule's "does not apply" sentence, for example: "The 37% rule assumes you cannot go back; you said you can, so it does not apply as stated, and being able to go back justifies looking longer." If one is unknown, it gives the conditional form ("If you cannot go back to options you pass, the 37% rule applies: …"). Otherwise it gives the "applies" sentence.
+4. **Arithmetic.** The page does all of it. Look-then-leap uses the exact optimum k = argmax_r (r/n)·Σ_{i=r+1..n} 1/(i−1) (10 → 3, 12 → 4, 100 → 37) and its success chance, or 1/e of a time-limited search. The other rules: Laplace (w+1)/(n+2), shown to the nearest 5%; Copernican t/3 to 3t; the quitting rule p/(1−p); earliest due date, Moore's algorithm, shortest first and weighted shortest first for schedules; and n_factors ≥ n_cases for overfitting.
+
+The result renders as an "Algorithmic check" block under the verdict's reasons, in the verdict card, the summary and the Markdown export. The block shows the rule and chapter, a status (Applies, If, Does not apply), one sentence of at most 40 words, the verified quotes ("From your words: …"), the arithmetic ("Worked out on this page: …"), and how many extracted items were left out. The values themselves are never shown. The check is advisory: it never changes soundness, scores or bands. It uses only the person's numbers and the rules' own constants. It never states the book's figures for the variants the research note marks unconfirmed (25% with rejection, 61% with recall, 58% with full information); for those it gives the direction only ("commits earlier", "look longer"). For a personal claim it appears only if the person framed it as a search, trial or schedule in their own words, or chose the shape.
+
+Note on look-then-leap: with about 10 options the exact rule looks at 3, so someone who has seen 3 has *completed* the look phase. The check says so ("which completes the 37% rule's look phase") rather than rounding 37% of 10 up to 4.
+
+**The optimizer seen through this book.** The pushback optimizer (§12) is itself a stopping rule: after each answer it decides whether one more question is worth more than a verdict.
+
+- *Optimal stopping.* It is not a secretary problem. Nothing is lost by continuing, because insights accumulate (recall). Each state is scored on a cardinal scale (full information). Each question has a cost. That makes it the cost-of-search, house-selling family, where the right rule is the one-step look-ahead: stop when the expected gain from one more question falls below its cost. `net = EG × momentum − cost < threshold` is exactly that rule. The 37% rule would be a misapplication here. `minAnswers: 3` is a floor for gathering evidence, not a "look phase". `lowStreakToStop: 2` guards against stopping on one noisy low reading.
+- *Explore/exploit.* Choosing which dimension to push is a multi-armed bandit. `stallDecay` (p × 0.55^stalls) works like a soft win-stay, lose-shift. `unexaminedBoost` (×1.4 on unexamined priority dimensions) is optimism under uncertainty, in the spirit of UCB and Gittins: an untested arm is worth more than its zero record suggests. The Gittins result suggests one refinement: exploring is worth less as the horizon shrinks, so `unexaminedBoost` could taper from ×1.4 at the start to ×1.0 at `hardCap`. This is optional and should be re-simulated before adoption.
+- *Overfitting.* Pushing too long overfits the claim to the coach's rubric: the person learns to satisfy the seven tests rather than to think. Stopping early is the regularizer. Also, the optimizer's constants were tuned on a simulation. Treat that as training data, and validate them on held-out real (consented, anonymized) transcripts before retuning, or the constants will overfit the simulator.
 
 ## What I'd do next
 

@@ -140,6 +140,8 @@ details.ledger > summary{display:none}
 /* claim type, value of pushing further, challenges */
 .ctype{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
 .ctype span{color:var(--ink);font-weight:500}
+.ctype + .ctype{margin-top:4px}
+#shapeRow{flex-wrap:nowrap} #shapeRow span{min-width:0} #shapeRow select{flex:none;width:6.5em}
 .ctype select{font:500 12px var(--body);color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 6px;max-width:100%}
 .pvHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .lvl{font:500 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -183,6 +185,10 @@ ul.why{margin:0;padding-left:16px;display:grid;gap:3px;font-size:12.5px;line-hei
 .vsub p,.vsub ul{margin:0;font-size:14px}
 .vsub ul{padding-left:18px}
 .vstrong{font:italic 400 16px/1.45 var(--display)!important}
+.valgo{border-top:1px dashed var(--line);padding-top:8px}
+.valgo h4 small{font:inherit;letter-spacing:.02em;text-transform:none;margin-left:4px}
+.valgo .vtag{color:var(--accent)} .valgo .vtag.na{color:var(--warn)}
+.vfine{font-size:12.5px!important;color:var(--muted);margin-top:4px!important;overflow-wrap:anywhere}
 .vwhy{font-size:12.5px;color:var(--muted);margin:0;border-top:1px solid var(--line);padding-top:8px}
 .vact{margin-top:2px}
 #sVerdict .verdict{max-width:none}
@@ -328,6 +334,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
           <div class="scoreHead"><span class="eyebrow" style="margin:0">Thinking score</span><strong id="total">–<small>/35</small></strong></div>
           <div class="band" id="band">Not yet examined</div>
           <div class="ctype"><span id="ctypeTxt">Claim type: –</span><select id="ctypeSel" aria-label="Change the claim type"></select></div>
+          <div class="ctype" id="shapeRow" hidden><span id="shapeTxt">Decision shape: –</span><select id="shapeSel" aria-label="Change the decision shape"></select></div>
           <div class="meters" id="meters"></div>
         </div>
         <div class="pv" id="pv">
@@ -391,7 +398,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
   </div>
 
   <footer>
-    <span>Thinking Sharpener © 2026 Jukta Basu Mallik · v2.0-dev</span>
+    <span>Thinking Sharpener © 2026 Jukta Basu Mallik · v2.1-dev</span>
     <span>A thinking aid for practice, not advice. Sessions stay in this browser.</span>
   </footer>
 </div>
@@ -459,7 +466,8 @@ const CONFIG = {
     maxPushes: 2,          // a challenge gets its question plus one follow-up, then auto-parks
     maxReopen: 1,          // a settled challenge can be reopened on new information at most once
     sameChallenge: 0.6,    // word overlap at which a "new" challenge is a settled one re-raised
-    maxMovesInPrompt: 16   // moves listed in each turn prompt (of 42)
+    maxMovesInPrompt: 16,  // moves listed in each turn prompt (of 60)
+    framesInPrompt: 4      // decision-shape frames guaranteed a place in that list (docs/DESIGN.md §15)
   }
 };
 
@@ -510,7 +518,7 @@ const CLAIM_TYPES = [
   {key:"causal", name:"Causal", dims:["evidence","testability","logic"],
    moves:["explain_mechanism","confounder","multiple_hypotheses","falsify","base_rate","consider_opposite","crux","ladder_of_inference"]},
   {key:"predictive", name:"Prediction", dims:["evidence","testability","otherside"],
-   moves:["base_rate","calibrate","premortem","crux","consider_opposite","value_of_information","falsify","qualify_scope"]},
+   moves:["base_rate","calibrate","premortem","crux","consider_opposite","value_of_information","falsify","qualify_scope","prior_shape","track_record"]},
   {key:"normative", name:"Ethical", dims:["clarity","otherside","consequences","logic"],
    moves:["define_terms","is_ought","utilitarian","universalize","humanity_rights","veil","reasonable_rejection","virtue","care","reflective_equilibrium","steelman","chesterton_fence"]},
   {key:"decision", name:"Decision", dims:["consequences","assumptions","evidence"],
@@ -521,7 +529,7 @@ const CLAIM_TYPES = [
    moves:["ladder_of_inference","know_vs_assume","multiple_hypotheses","calibrate","catuskoti","qualify_scope","care","regret_min"]}
 ];
 
-// The 42-move library: [id, name, shown as "after …", source, question template, feeds, claim types ("all" = every type)].
+// The 60-move library (42 + 18 from Algorithms to Live By, docs/research/ALGORITHMS_TO_LIVE_BY.md): [id, name, shown as "after …", source, question template, feeds, claim types ("all" = every type)].
 const MOVES = [
   ["define_terms","Define the term","Socrates & Confucius","Socrates (Euthyphro); Confucius, rectification of names","What exactly would have to be true of something for you to call it “{term}”?","clarity","all"],
   ["boundary_case","Boundary case","Socrates","Socratic counterexample; Paul-Elder precision","Can you think of a case that fits your definition but that you would not call “{term}”?","clarity logic","conceptual normative empirical"],
@@ -529,14 +537,14 @@ const MOVES = [
   ["pragmatic_difference","What difference would it make?","Peirce & James","Peirce (pragmatic maxim); James (Pragmatism)","If your claim were true rather than false, what would be different that someone could notice?","clarity testability","conceptual normative empirical personal"],
   ["explain_mechanism","Explain how it works","Rozenblit & Keil","Rozenblit & Keil (illusion of explanatory depth); Fernbach et al. 2013","Can you walk through, step by step, how {X} leads to {Y}?","clarity logic evidence","causal empirical normative decision predictive"],
   ["motte_bailey","Which version?","Nicholas Shackel","Shackel (motte-and-bailey, 2005)","Are you defending “{bold}”, or the more modest “{modest}”?","clarity logic","empirical causal normative conceptual predictive"],
-  ["pyramid","Answer first","Barbara Minto","Minto (pyramid principle, MECE)","What are the two or three main reasons that, together, carry your conclusion?","logic clarity","decision normative causal empirical"],
+  ["pyramid","Answer first","Barbara Minto","Minto (pyramid principle, MECE); Christian & Griffiths ch. 7 (fewer factors)","What are the two or three main reasons that, together, carry your conclusion?","logic clarity","decision normative causal empirical"],
   ["warrant","State the warrant","Stephen Toulmin","Toulmin (warrant, backing)","What general rule takes you from “{reason}” to “{claim}”?","logic assumptions","empirical causal predictive normative decision conceptual"],
   ["nyaya_example","Rule and example","Nyāya logic","Nyāya five-membered inference (udāharaṇa, upanaya)","What is a clear case where that rule holds, and is yours alike in the way that matters?","logic evidence","empirical causal normative decision"],
   ["elenchus","Elenchus","Socrates","Socrates; Aristotle (non-contradiction)","Earlier you said “{A}”; now you say “{B}”. Which one do you keep?","logic","all"],
   ["is_ought","Is or ought?","David Hume","Hume (is/ought gap)","Which part of your claim is about how things are, and which part is about how they should be?","clarity logic","normative decision"],
   ["evidence_source","How do you know?","Hume & Sagan","Hume; Paul-Elder (accuracy); Sagan (independent confirmation)","What have you seen, read or measured that makes you think {premise}?","evidence","empirical causal predictive decision personal"],
-  ["base_rate","Outside view","Kahneman & Tversky","Kahneman & Tversky (base rates); Lovallo, Flyvbjerg (reference class); Tetlock","Across cases like this one in general, how often does {outcome} happen?","evidence","predictive decision empirical causal"],
-  ["calibrate","Put a number on it","Philip Tetlock","Tetlock (superforecasting); Hume","How confident are you, as a rough percentage, that {claim}?","evidence assumptions","predictive empirical causal decision personal"],
+  ["base_rate","Outside view","Kahneman & Tversky","Kahneman & Tversky (base rates); Lovallo, Flyvbjerg (reference class); Tetlock; Christian & Griffiths ch. 6 (priors)","Across cases like this one in general, how often does {outcome} happen?","evidence","predictive decision empirical causal"],
+  ["calibrate","Put a number on it","Philip Tetlock","Tetlock (superforecasting); Hume; Christian & Griffiths ch. 6","How confident are you, as a rough percentage, that {claim}?","evidence assumptions","predictive empirical causal decision personal"],
   ["confounder","Third cause","Bradford Hill","Bradford Hill (1965); causal inference","What else could be causing both {X} and {Y}?","evidence otherside","causal"],
   ["multiple_hypotheses","Rival explanations","Chamberlin & Platt","Chamberlin (multiple working hypotheses); Platt (strong inference)","What other explanations would fit the same facts?","evidence otherside testability","causal empirical personal"],
   ["falsify","Falsification","Karl Popper","Popper","What would you expect to see if you were wrong?","testability","empirical causal predictive personal"],
@@ -551,20 +559,40 @@ const MOVES = [
   ["ladder_of_inference","Ladder of inference","Chris Argyris","Argyris; Senge (Fifth Discipline Fieldbook)","What did you actually observe, and what meaning did you add to it?","assumptions evidence","personal empirical causal"],
   ["chesterton_fence","Chesterton's fence","G. K. Chesterton","Chesterton (The Thing, 1929)","Why do you think the current arrangement exists; what problem was it solving?","assumptions otherside","normative decision"],
   ["stake_check","Check your stake","Kahneman, Lovallo & Sibony","Kahneman, Lovallo & Sibony (2011); Baron (myside bias)","What do you personally gain or lose if this turns out to be true?","assumptions","decision normative personal predictive"],
-  ["second_order","And then what?","Howard Marks","Marks (second-level thinking); Paul-Elder (implications)","Once people respond to that, what happens next?","consequences","decision normative predictive causal"],
+  ["second_order","And then what?","Howard Marks","Marks (second-level thinking); Paul-Elder (implications); Christian & Griffiths ch. 11 (level-k reasoning)","Once people respond to that, what happens next?","consequences","decision normative predictive causal"],
   ["premortem","Pre-mortem","Gary Klein","Klein (2007); Mitchell, Russo & Pennington (1989)","Imagine it is a year from now and this has failed. What is the most likely story of why?","consequences otherside","decision predictive"],
   ["inversion","Inversion","Jacobi & Munger","Jacobi; Munger (1986)","If you wanted this to fail, what would you do?","consequences assumptions","decision normative predictive"],
   ["reversibility","One-way or two-way door","Jeff Bezos","Bezos (2015 shareholder letter)","If this turns out to be wrong, how easily could you undo it?","consequences","decision"],
   ["opportunity_cost","Opportunity cost","Frédéric Bastiat","Economics (opportunity cost; Bastiat, 'what is not seen')","What is the best alternative you give up by choosing this?","consequences otherside","decision normative"],
-  ["regret_min","Regret test","Jeff Bezos","Bezos (regret minimization)","Looking back from much later in life, which choice would you regret more?","consequences assumptions","decision personal"],
-  ["value_of_information","Value of information","Ronald Howard","Howard (information value theory, 1966)","What could you find out before deciding that would actually change your choice?","testability consequences","decision predictive"],
+  ["regret_min","Regret test","Jeff Bezos","Bezos (regret minimization); Christian & Griffiths ch. 2 (cites Bezos)","Looking back from much later in life, which choice would you regret more?","consequences assumptions","decision personal"],
+  ["value_of_information","Value of information","Ronald Howard","Howard (information value theory, 1966); Christian & Griffiths ch. 1-2","What could you find out before deciding that would actually change your choice?","testability consequences","decision predictive"],
   ["utilitarian","Greatest good","Bentham & Mill","Bentham; Mill (utilitarianism)","Who is affected, and across all of them, does this do more good than harm?","consequences","normative decision"],
   ["universalize","Universalize","Immanuel Kant","Kant (formula of universal law)","What if everyone in your situation acted this way; would it still work?","logic consequences","normative decision"],
   ["humanity_rights","Means or end?","Immanuel Kant","Kant (formula of humanity); rights-based ethics","Does this use anyone merely as a means, or override a right they hold, without their consent?","consequences otherside","normative decision"],
   ["veil","Veil of ignorance","John Rawls","Rawls (original position)","If you did not know which person in this situation you would be, would you still choose this rule?","otherside consequences","normative"],
   ["reasonable_rejection","Could they reasonably reject it?","T. M. Scanlon","Scanlon (contractualism)","Who bears the heaviest burden here, and could they reasonably reject this principle?","otherside consequences","normative"],
   ["virtue","Character","Aristotle","Aristotle (virtue ethics)","What would doing this express about the character of the person who does it?","consequences assumptions","normative decision personal"],
-  ["care","Relationships and care","Gilligan & Noddings","Gilligan; Noddings (ethics of care)","Which relationships does this touch, and what does each person in them need?","consequences otherside","normative decision personal"]
+  ["care","Relationships and care","Gilligan & Noddings","Gilligan; Noddings (ethics of care)","Which relationships does this touch, and what does each person in them need?","consequences otherside","normative decision personal"],
+  // Algorithms to Live By (Christian & Griffiths 2016), "after" shows the chapter. Each asks for the quantity or
+  // condition a rule needs and never supplies it.
+  ["look_then_leap","Look, then leap","Christian & Griffiths, ch. 1","Christian & Griffiths, Algorithms to Live By, ch. 1 (Gilbert & Mosteller 1966; secretary problem)","Roughly how many options could you realistically see in total, and how many have you seen so far?","clarity evidence","decision"],
+  ["can_go_back","Can you go back?","Christian & Griffiths, ch. 1","Christian & Griffiths, Algorithms to Live By, ch. 1 (secretary problem with recall and rejection)","If you pass on this option now, could you come back to it later, and would it still be available?","assumptions consequences","decision"],
+  ["search_threshold","Set the bar","Christian & Griffiths, ch. 1","Christian & Griffiths, Algorithms to Live By, ch. 1 (Gilbert & Mosteller 1966 full-information threshold; house-selling cost of search)","What is the least you would accept right now, and what does each extra round of looking cost you?","clarity consequences","decision"],
+  ["time_horizon","How long will it pay?","Christian & Griffiths, ch. 2","Christian & Griffiths, Algorithms to Live By, ch. 2 (Gittins 1979; Carstensen, socioemotional selectivity)","How long will you live with what you choose here, and does that leave time to try something new and still benefit?","consequences assumptions","decision personal"],
+  ["untested_option","The untested option","Christian & Griffiths, ch. 2","Christian & Griffiths, Algorithms to Live By, ch. 2 (Lai & Robbins 1985; upper confidence bound; A/B testing)","What is the best the option you know least about could turn out to be, and how cheaply could you try it first?","consequences testability","decision"],
+  ["recency_check","Typical or just recent?","Christian & Griffiths, ch. 4","Christian & Griffiths, Algorithms to Live By, ch. 4 (Anderson & Schooler 1991; LRU caching)","Is this coming to mind because it is typical, or because you met it recently or vividly?","evidence assumptions","empirical predictive causal personal decision"],
+  ["schedule_metric","What are you minimizing?","Christian & Griffiths, ch. 5","Christian & Griffiths, Algorithms to Live By, ch. 5 (Jackson 1955 EDD; Moore 1968; Smith 1956 SPT)","What matters most here: that nothing is very late, that as few things as possible are late, or that the most value gets done soonest?","clarity consequences","decision"],
+  ["switching_cost","Cost of switching","Christian & Griffiths, ch. 5","Christian & Griffiths, Algorithms to Live By, ch. 5 (Denning, thrashing; context switching; interrupt coalescing)","How much of your time goes into switching between and keeping track of these tasks, rather than doing them?","assumptions consequences","decision personal"],
+  ["prior_shape","What shape is it?","Christian & Griffiths, ch. 6","Christian & Griffiths, Algorithms to Live By, ch. 6 (Griffiths & Tenenbaum 2006; normal, power-law and Erlang priors)","Do cases like {X} cluster around a typical value, include a few enormous ones, or happen at a fairly steady rate?","evidence clarity","predictive empirical decision"],
+  ["track_record","Count the tries","Christian & Griffiths, ch. 6","Christian & Griffiths, Algorithms to Live By, ch. 6 (Laplace, rule of succession)","How many times have you seen this tried, and in how many of those did {outcome} happen?","evidence","predictive empirical causal personal decision"],
+  ["holdout","Test on a new case","Christian & Griffiths, ch. 7","Christian & Griffiths, Algorithms to Live By, ch. 7 (cross-validation)","Would your explanation have predicted a case you did not use to build it? Which case could you check?","testability evidence","causal empirical predictive personal"],
+  ["proxy_metric","Measure or goal?","Christian & Griffiths, ch. 7","Christian & Griffiths, Algorithms to Live By, ch. 7 (overfitting to a measure; 'idolatry of data')","Is {measure} what you actually care about, or a stand-in for it? Where could the two come apart?","clarity assumptions","decision normative causal empirical"],
+  ["relax_constraint","Relax a constraint","Christian & Griffiths, ch. 8","Christian & Griffiths, Algorithms to Live By, ch. 8 (constraint and Lagrangian relaxation)","Which constraint are you treating as fixed? If you dropped it, or paid a price to break it, what would you choose?","assumptions consequences","decision"],
+  ["local_peak","Local peak?","Christian & Griffiths, ch. 9","Christian & Griffiths, Algorithms to Live By, ch. 9 (hill climbing, random restarts; Kirkpatrick et al. 1983 simulated annealing)","Did you get here by small improvements on your first idea? If you started again from a very different option, where might you end up?","otherside assumptions","decision causal conceptual"],
+  ["backoff","Back off, don't give up","Christian & Griffiths, ch. 10","Christian & Griffiths, Algorithms to Live By, ch. 10 (exponential backoff: ALOHAnet, Jacobson 1988)","When this failed before, how long did you wait before trying again, and at what point would you stop trying?","consequences testability","decision personal"],
+  ["cascade_check","Following the crowd?","Christian & Griffiths, ch. 11","Christian & Griffiths, Algorithms to Live By, ch. 11 (Bikhchandani, Hirshleifer & Welch 1992, information cascades)","How much of your view comes from what other people chose, rather than your own information? What did they actually know?","evidence assumptions","empirical predictive decision normative"],
+  ["change_the_game","Change the game","Christian & Griffiths, ch. 11","Christian & Griffiths, Algorithms to Live By, ch. 11 (mechanism design; Roughgarden & Tardos 2002, price of anarchy)","If everyone here acts in their own interest, where does that lead, and what rule or commitment would change what is in their interest?","consequences otherside","normative decision"],
+  ["process_vs_outcome","Process or outcome?","Christian & Griffiths, Conclusion","Christian & Griffiths, Algorithms to Live By, Conclusion (judge process, not outcome)","If this turns out badly, would that show your reasoning was wrong, or only that you were unlucky given what you knew?","evidence testability","decision predictive personal"]
 ].map(([id,name,by,source,template,feeds,types]) => ({id, name, by, source, template, feeds:feeds.split(" "),
   types: types==="all" ? CLAIM_TYPES.map(c=>c.key) : types.split(" ")}));
 // Always offered, whatever the claim type (filtered by type like any other move).
@@ -572,6 +600,46 @@ const GENERAL_MOVES = ["define_terms","elenchus","know_vs_assume","steelman","re
 // Ethical claims: Consequences stays at 3 or below until moves from two different families have been answered.
 const ETHICS_FAMILY = {utilitarian:"outcomes", universalize:"duty and rights", humanity_rights:"duty and rights",
   veil:"fairness (contract)", reasonable_rejection:"fairness (contract)", virtue:"character and care", care:"character and care"};
+
+/* Decision shapes (Christian & Griffiths, Algorithms to Live By; docs/research/ALGORITHMS_TO_LIVE_BY.md §5.1).
+   A shape runs alongside the claim type for decision, prediction and personal claims. The client guesses it from
+   cue words, the model's classification replaces the guess, and the person can change it (which locks it).
+   frames: moves offered for the shape (still filtered by claim type); rules: its algorithmic checks (§5.3). */
+const SHAPE_TYPES = ["decision","predictive","personal"];
+const DECISION_SHAPES = [
+  {key:"stopping", name:"Optimal stopping", ch:"1", desc:"Search: when to stop looking and commit",
+   cue:/\b(keep(ing)? (looking|searching)|settle (for|down)|hold(ing)? out|take (the|this|that) (offer|job|apartment|flat|house|place)|accept (the|this|that) (offer|job)|job offers?|first (one|offer)|how many more|apartments?|house[- ]hunting|sign the lease|hir(e|ing) (a|the|this)|candidates?)\b/,
+   frames:["look_then_leap","can_go_back","search_threshold","reversibility","value_of_information","process_vs_outcome"], rules:["look_then_leap","search_threshold"]},
+  {key:"explore_exploit", name:"Explore / exploit", ch:"2", desc:"Try something new vs. stick with what you know",
+   cue:/\b(stick with|stay with|try (something|somewhere|a|the) new|switch (to|jobs?|careers?|teams?)|stay or (go|leave|switch)|favou?rite|career change|change careers?|try out|new restaurant)\b/,
+   frames:["time_horizon","untested_option","regret_min","value_of_information","opportunity_cost","local_peak"], rules:["explore_horizon"]},
+  {key:"ordering", name:"Scheduling", ch:"5", desc:"Ordering tasks, deadlines and priorities",
+   cue:/\b(prioriti[sz]\w*|deadlines?|backlog|to-?do list|order of|what to do first|which (task|one) first|too many things due)\b/,
+   frames:["schedule_metric","switching_cost","relax_constraint","proxy_metric","opportunity_cost"], rules:["schedule"]},
+  {key:"prediction", name:"Prediction (Bayes)", ch:"6", desc:"Predicting how long, how many or how likely",
+   cue:/\b(how long|will (last|take|succeed|work|fail)|likely|chances?|odds|probability|estimate|forecast|predict\w*)\b/,
+   frames:["prior_shape","track_record","recency_check","base_rate","calibrate","holdout","cascade_check"], rules:["laplace","copernican","prior_rule","overfit","cascade"]},
+  {key:"strategic", name:"Game theory", ch:"11", desc:"The outcome depends on what others choose",
+   cue:/\b(they will|they'll|competitors?|negotiat\w*|bid(s|ding)?|everyone else|if others|price war|auction)\b/,
+   frames:["second_order","change_the_game","cascade_check","steelman","universalize"], rules:["cascade"]},
+  {key:"constrained", name:"Relaxation", ch:"8", desc:"Constrained: nothing meets every requirement",
+   cue:/\b(perfect (plan|fit|option)|no way to|can'?t fit|constraints?|trade-?offs?|nothing fits|too many (options|combinations))\b/,
+   frames:["relax_constraint","local_peak","proxy_metric","process_vs_outcome","pyramid"], rules:["overfit"]},
+  {key:"retry", name:"Retry or back off", ch:"10", desc:"Keep trying, back off, or give up",
+   cue:/\b(try(ing)? again|keep trying|give up|retry|flaky|(doesn'?t|don'?t|didn'?t|won'?t|never) (reply|replies|respond|answer)|keep (calling|emailing|asking|chasing))\b/,
+   frames:["backoff","track_record","process_vs_outcome","reversibility","premortem"], rules:["backoff","laplace","quit_rounds"]},
+  {key:"overload", name:"Overload", ch:"4–5", desc:"Overwhelmed: interruptions, clutter, too much to track",
+   cue:/\b(overwhelm\w*|interrupt\w*|clutter\w*|too much (to do|on my plate)|keep track|context[- ]switch\w*|always switching)\b/,
+   frames:["switching_cost","schedule_metric","recency_check","relax_constraint"], rules:["schedule"]}
+];
+const SHAPE = Object.fromEntries(DECISION_SHAPES.map(s=>[s.key,s]));
+// Cue order for the first guess: the most specific shapes first, the broad "prediction" cue last.
+const SHAPE_CUE_ORDER = ["stopping","explore_exploit","retry","overload","strategic","constrained","ordering","prediction"];
+const SHAPE_ALIAS = {optimal_stopping:"stopping", stop:"stopping", search:"stopping", secretary:"stopping",
+  explore:"explore_exploit", exploit:"explore_exploit", explore_or_exploit:"explore_exploit", bandit:"explore_exploit",
+  scheduling:"ordering", schedule:"ordering", order:"ordering", predict:"prediction", predictive:"prediction", estimation:"prediction",
+  game_theory:"strategic", multi_party:"strategic", relaxation:"constrained", constraint:"constrained", intractable:"constrained",
+  backoff:"retry", back_off:"retry", persist:"retry", caching:"overload", cache:"overload"};
 
 // The Socratic arc the conversation moves through.
 const STAGES = [
@@ -592,13 +660,14 @@ const MODES = {
               goal:"Pressure-test the claim. Lean on Testability and The other side."},
   Explore:   {blurb:"Widen the view", lead:["consequences","assumptions"], moves:["second_order","inversion","catuskoti","synthesis","chesterton_fence"],
               goal:"Widen the thinking: implications, second-order effects, alternative framings, hidden assumptions."},
-  Decide:    {blurb:"Reach a call", lead:["consequences","testability"], moves:["reversibility","opportunity_cost","premortem","value_of_information","regret_min"],
+  Decide:    {blurb:"Reach a call", lead:["consequences","testability"], moves:["reversibility","opportunity_cost","premortem","value_of_information","regret_min","time_horizon","process_vs_outcome"],
               goal:"Help the person reach their own decision: options, criteria, trade-offs, reversibility, and what new information would change their mind."}
 };
 
 const EXAMPLES = [
   {mode:"Test", text:"A flat per-unit fee is fairer to small sellers than a percentage-of-price fee."},
   {mode:"Decide", text:"I should learn to code properly even though AI can now write most code for me."},
+  {mode:"Decide", text:"I should take the apartment I saw today rather than keep looking for a better one."},
   {mode:"Clarify", text:"AI tools are making people worse at thinking for themselves."},
   {mode:"Strengthen", text:"Teams that write six-page memos make better decisions than teams that use slide decks."}
 ];
@@ -650,14 +719,35 @@ function guessClaimType(text){
   return "empirical";
 }
 function priorityDims(state){ const c=CT[state.claimType]; return c ? c.dims : ((MODES[state.mode]||{}).lead || []); }
-// The moves offered this turn: the claim type's priority moves, the mode's moves, then the general moves.
-function movesFor(claimType, mode, cap){
-  const c = CT[claimType], m = MODES[mode] || {moves:[]};
-  const ids = [...(c ? c.moves : []), ...m.moves, ...GENERAL_MOVES];
-  const out = [];
-  ids.forEach(id=>{ const mv=MOVE[id]; if (!mv || out.includes(mv)) return;
-    if (c && !c.moves.includes(id) && !mv.types.includes(c.key)) return; out.push(mv); });
-  return out.slice(0, cap || CONFIG.optimizer.maxMovesInPrompt);
+// A first guess at the decision shape from cue words (null if none fits). Predictions default to "prediction".
+function guessShape(text, claimType){
+  if (!SHAPE_TYPES.includes(claimType)) return null;
+  const t = " "+String(text||"").toLowerCase().replace(/[’‘]/g,"'")+" ";
+  const hit = SHAPE_CUE_ORDER.find(k=>SHAPE[k].cue.test(t));
+  return hit || (claimType==="predictive" ? "prediction" : null);
+}
+// Map a model's decision_shape to a key; null = "no shape"; undefined = missing or unknown (keep what we have).
+function normShape(v){
+  if (v===undefined) return undefined;
+  if (v===null) return null;
+  const s = String(v).toLowerCase().trim().replace(/[\s\/-]+/g,"_");
+  if (!s || s==="none" || s==="null" || s==="n_a") return null;
+  return SHAPE[s] ? s : SHAPE[SHAPE_ALIAS[s]] ? SHAPE_ALIAS[s] : undefined;
+}
+// The shape that applies to this session: only for decision, prediction and personal claims.
+function shapeFor(state){ return SHAPE_TYPES.includes(state.claimType) && SHAPE[state.decisionShape] ? SHAPE[state.decisionShape] : null; }
+/* The moves offered this turn, in order: the claim type's priority moves, the shape's frames, the mode's moves,
+   then the general moves. Moves that do not suit the claim type are dropped. When the list is longer than the cap,
+   the first framesInPrompt frames and the three core Socratic moves keep their place; the rest fill in order. */
+function movesFor(claimType, mode, cap, shapeKey){
+  cap = cap || CONFIG.optimizer.maxMovesInPrompt;
+  const c = CT[claimType], m = MODES[mode] || {moves:[]}, sh = SHAPE[shapeKey];
+  const fits = id => { const mv=MOVE[id]; return !!mv && (!c || c.moves.includes(id) || mv.types.includes(c.key)); };
+  const frames = sh ? sh.frames.filter(fits).slice(0, CONFIG.optimizer.framesInPrompt) : [];
+  const ordered = [...new Set([...(c ? c.moves : []), ...frames, ...m.moves, ...GENERAL_MOVES])].filter(fits);
+  const keep = new Set([...frames, ...GENERAL_MOVES.slice(0,3)].filter(fits));
+  ordered.forEach(id=>{ if (keep.size < cap) keep.add(id); });
+  return ordered.filter(id=>keep.has(id)).slice(0, cap).map(id=>MOVE[id]);
 }
 // Pushes on dimension k that changed nothing: a history entry that pushed k, compared with the entry after the answer.
 function stallsOn(h, k){
@@ -837,6 +927,9 @@ function reduceTurn(state, d, ctx){
   ctx = ctx||{}; const cfg = optCfg(ctx.cfg), n = num(ctx.n);
   state.challenges = state.challenges||[]; state.history = state.history||[]; state.opt = state.opt||{lowStreak:0};
   if (!state.claimTypeLocked && CT[d.claim_type]) state.claimType = d.claim_type;
+  // Decision shape: the model's key replaces the guess; an explicit null clears it; a missing field keeps it.
+  const shp = normShape(d.decision_shape);
+  if (!state.shapeLocked && shp!==undefined) state.decisionShape = shp;
   closeChallenges(state.challenges, d.updates, n, cfg);
   const mv = MOVE[d.move];
   const raisedDim = d.challenge && DIM_KEYS.includes(d.challenge.dim) ? d.challenge.dim : (mv ? mv.feeds[0] : null);
@@ -859,9 +952,257 @@ function reduceTurn(state, d, ctx){
   return {res, verdict, raise, notes:cl.notes, dim:raisedDim};
 }
 
+/* ---------- Algorithmic check (verdict; research note §5.3) ----------
+   The verdict model only EXTRACTS: a rule id, the person's own numbers and words, their answer on each of the
+   rule's assumptions, and "quotes", the exact words those came from. algorithmicCheck() keeps a quote only if it
+   appears in what the person typed (case and spacing aside), keeps a number only if it occurs in a kept quote, then
+   does the arithmetic itself and picks one sentence: applies, conditional (an assumption unknown) or does not apply
+   (an assumption fails). It never changes soundness or scores. Rule constants only; no facts about the world. */
+const NUM_WORD = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,
+  thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,
+  fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,dozen:12,once:1,twice:2};
+const normText = s => String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”«»„]/g,'"')
+  .replace(/[–—]/g,"-").replace(/\s+/g," ").trim();
+const cleanSnippet = s => normText(s).replace(/^["'\s.,;:!?…()-]+|["'\s.,;:!?…()-]+$/g,"");
+// Every number written in a piece of text: digits (1,200 · 3.5 · 60% · $40 · 2k) and number words (twelve, twenty-five).
+function numbersIn(text){
+  const t = normText(text), out = [];
+  t.replace(/([$£€₹]?)(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(\s*(?:%|percent\b|k\b))?/g, (m, cur, n, suf) => {
+    suf = (suf||"").trim(); let v = Number(n.replace(/,/g,"")); if (suf==="k") v *= 1000;
+    out.push({v, raw: cur+n+(suf==="%"||suf==="percent" ? "%" : suf), pct: suf==="%"||suf==="percent"}); return m; });
+  t.replace(/(\b(?:the|a|this|that|which|any|each|every|no|another|other|better|best|new|first|last|right|good|bad)\s+)?\b(?:(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-](one|two|three|four|five|six|seven|eight|nine))?|(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundred|dozen|once|twice))\b(\s*(?:%|percent\b))?/g,
+    (m, det, tens, unit, word, suf) => {
+      if (word==="one" && det) return m; // "the one", "a better one": a pronoun, not a count
+      const v = tens ? NUM_WORD[tens]+(unit ? NUM_WORD[unit] : 0) : NUM_WORD[word];
+      out.push({v, raw: tens ? tens+(unit ? "-"+unit : "") : word, pct: !!suf}); return m; });
+  return out;
+}
+const fmtN = v => String(Number.isInteger(v) || Math.abs(v)>=10 ? Math.round(v) : Math.round(v*10)/10);
+// Secretary problem, exact: look at k = argmax_r (r/n)·Σ_{i=r+1..n} 1/(i−1), then leap; p = that maximum.
+function lookCount(n){
+  if (n<2) return {k:0, p:1};
+  let best = {k:1, p:0}, tail = 0; // tail = Σ_{j=r..n-1} 1/j
+  for (let r=n-1; r>=1; r--){ tail += 1/r; const p = r/n*tail; if (p >= best.p - 1e-12) best = {k:r, p}; }
+  return best;
+}
+const joinAnd = a => a.length<2 ? a.join("") : a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const ifThese = (unk, words, many) => unk.length>2 && many ? "If "+many : "If "+joinAnd(unk.map(k=>words[k]));
+const LTL_IF = {one_at_a_time:"your options come one at a time", no_recall:"you cannot go back to options you pass",
+  rank_only:"you have no fixed bar and can only compare", goal_best:"only the very best will do"};
+const ALGO_RULES = {
+  look_then_leap:{name:"37% rule (look, then leap)", ch:"1", assume:["one_at_a_time","no_recall","rank_only","goal_best"],
+    spec:"n_seen = options seen so far, n_total = options they expect to see in all (or elapsed, period and unit for a time-limited search). Assumptions: one_at_a_time, no_recall (a passed option is gone), rank_only (no fixed bar, only comparing), goal_best (only the very best will do)",
+    tpl:{n_seen:null, n_total:null},
+    na:{one_at_a_time:()=>"Your options are all available at once, so this is a comparison, not a stopping problem; the 37% rule does not apply.",
+      no_recall:()=>"The 37% rule assumes you cannot go back; you said you can, so it does not apply as stated, and being able to go back justifies looking longer.",
+      rank_only:()=>"You described an absolute standard; with one, a threshold rule (accept anything above your bar, lowering it as options run out) does better than look-then-leap.",
+      goal_best:()=>"The 37% rule maximizes the chance of the single best option; you said good enough would do, which favours committing earlier."},
+    run(x){
+      const nt = x.num("n_total"), ns = x.num("n_seen"), If = x.unk.length ? ifThese(x.unk, LTL_IF, "its assumptions hold (one at a time, no going back, best only)") : "";
+      if (nt && Number.isInteger(nt.v) && nt.v>=2 && nt.v<=1e6 && (!ns || (Number.isInteger(ns.v) && ns.v>=0 && ns.v<=nt.v))){
+        const {k, p} = lookCount(nt.v), P = Math.round(p*100), n = nt.v;
+        const calc = `For ${n} options the exact best is to look at ${k}, then leap; that finds the very best ${P}% of the time.`;
+        if (If) return {status:"conditional", calc, text:`${If}, the 37% rule applies: with about ${n} options it would look at ${k} first`+
+          (!ns ? ", then take the next one better than all of those." : ns.v<k ? `; you have seen ${ns.v}, so ${k-ns.v} more.` : `; you have seen ${ns.v}, so take the next option better than all so far.`)};
+        if (!ns) return {status:"applies", calc, text:`With about ${n} options, the 37% rule would look at ${k} first, then take the next one better than all of those. Even then it finds the very best only about ${P}% of the time.`};
+        if (ns.v<k) return {status:"applies", calc, text:`You have seen ${ns.v} of about ${n}. Under the 37% rule you are still in the look phase: it would look at ${k} before committing, so ${k-ns.v} more.`};
+        if (ns.v===k) return {status:"applies", calc, text:`You have seen ${ns.v} of about ${n}, which completes the 37% rule's look phase: take the next option better than all you have seen. It finds the very best only about ${P}% of the time.`};
+        return {status:"applies", calc, text:`You have seen ${ns.v} of about ${n}, so under the 37% rule you are past the look phase: take the next option better than all so far. It finds the very best only about ${P}% of the time.`};
+      }
+      const per = x.num("period"), el = x.num("elapsed"), unit = x.words("unit");
+      if (!per || !(per.v>0) || !unit || (el && el.v>per.v)) return null;
+      const cut = fmtN(per.v/Math.E), P = fmtN(per.v), calc = `${P} × 0.37 (1/e) = ${cut} ${unit}.`;
+      if (If) return {status:"conditional", calc, text:`${If}, the 37% rule applies: with about ${P} ${unit} to search it would look for about ${cut} ${unit} first`+(el ? `; you are ${fmtN(el.v)} in.` : ".")};
+      if (!el) return {status:"applies", calc, text:`With about ${P} ${unit} to search, the 37% rule would keep looking for about ${cut} ${unit}, then take the next option better than all so far.`};
+      if (el.v < per.v/Math.E) return {status:"applies", calc, text:`You are ${fmtN(el.v)} ${unit} into about ${P} ${unit} of searching. Under the 37% rule you are still in the look phase, which lasts about ${cut} ${unit}.`};
+      return {status:"applies", calc, text:`You are ${fmtN(el.v)} of about ${P} ${unit} in, past the 37% rule's look phase (about ${cut} ${unit}): take the next option better than all so far.`};
+    }},
+  search_threshold:{name:"Cost-of-search threshold", ch:"1", assume:["stable_offers"],
+    spec:"threshold = the least they would accept; cost_per_round = what each extra round of looking costs them. Assumptions: stable_offers (the range of options is not shifting)",
+    tpl:{threshold:null, cost_per_round:null},
+    na:{stable_offers:()=>"Your options are changing over time, so a fixed bar can be wrong in either direction; revisit it as you learn."},
+    run(x){
+      const th = x.num("threshold"); if (!th) return null; x.num("cost_per_round");
+      const calc = "No arithmetic: the rule takes your bar as you set it.";
+      if (x.unk.length) return {status:"conditional", calc, text:`If the options on offer stay roughly stable, the cost-of-search model says take the first option above your bar of ${th.raw}, and do not lower it because of options you passed.`};
+      return {status:"applies", calc, text:`You set your bar at ${th.raw}. In the cost-of-search model you take the first option above it; options you already passed are not a reason to lower it.`};
+    }},
+  explore_horizon:{name:"Explore / exploit horizon", ch:"2", assume:["options_stable"],
+    spec:"horizon = how long they will live with the choice, copied from their words (e.g. the words they typed, such as a number of years). Assumptions: options_stable",
+    tpl:{horizon:null},
+    na:{options_stable:()=>"Your options are changing, so some exploring stays worthwhile however long you have been at it."},
+    run(x){
+      const h = x.words("horizon"); if (!h) return null;
+      const calc = "No arithmetic: the result is about direction (more time left, more value in exploring).";
+      if (x.unk.length) return {status:"conditional", calc, text:`If your options stay roughly the same: you expect to live with this for ${h}, and the longer you will benefit, the more trying the unknown is worth.`};
+      return {status:"applies", calc, text:`You expect to live with this for ${h}. By the explore/exploit result, the longer you will benefit, the more trying the unknown is worth; near the end, favour what you know works.`};
+    }},
+  laplace:{name:"Laplace's rule of succession", ch:"6", assume:["similar_trials","no_better_prior"],
+    spec:"successes = times it worked, tries = times it was tried. Assumptions: similar_trials, no_better_prior (false if they cited a general rate)",
+    tpl:{successes:null, tries:null},
+    na:{no_better_prior:x=>{ const n=x.num("tries"); return `You mentioned how often this works in general; that base rate should weigh more than ${n ? "your own "+n.v+" tries" : "a few tries of your own"}.`; },
+      similar_trials:()=>"Those tries differ in ways that matter, so counting them together overstates what they show."},
+    run(x){
+      const w = x.num("successes"), n = x.num("tries");
+      if (!w || !n || !Number.isInteger(w.v) || !Number.isInteger(n.v) || n.v<1 || w.v<0 || w.v>n.v) return null;
+      const p = (w.v+1)/(n.v+2), P = Math.round(p*20)*5;
+      const calc = `(${w.v} + 1) / (${n.v} + 2) = ${(p*100).toFixed(1).replace(/\.0$/,"")}%, shown to the nearest 5%: ${P}%.`;
+      if (x.unk.length) return {status:"conditional", calc, text:`${ifThese(x.unk, {similar_trials:"those tries are alike", no_better_prior:"you know no general rate for this"})}, Laplace's rule puts the next one at about ${P}%: you have seen it work ${w.v} of ${n.v} times.`};
+      return {status:"applies", calc, text:`You have seen it work ${w.v} of ${n.v} times. With nothing else to go on, Laplace's rule puts the next one at about ${P}%.`};
+    }},
+  copernican:{name:"Copernican principle", ch:"6", assume:["moment_not_special","no_better_prior"],
+    spec:"age = how long it has lasted so far, unit = its unit as they wrote it. Assumptions: moment_not_special, no_better_prior (false if they know a typical lifespan)",
+    tpl:{age:null, unit:null},
+    na:{moment_not_special:()=>"You are seeing it at a special moment (its start or end), which breaks the Copernican assumption.",
+      no_better_prior:()=>"You know how long things like this usually last, so use that instead of the Copernican rule."},
+    run(x){
+      const a = x.num("age"), unit = x.words("unit"); if (!a || !(a.v>0) || !unit) return null;
+      const A = fmtN(a.v), lo = fmtN(a.v/3), hi = fmtN(a.v*3), calc = `${A} ÷ 3 = ${lo}; ${A} × 3 = ${hi}.`;
+      if (x.unk.length) return {status:"conditional", calc, text:`${ifThese(x.unk, {moment_not_special:"nothing makes now a special moment", no_better_prior:"you know no typical lifespan for it"})}, the Copernican principle expects about another ${A} ${unit}, with even odds of ${lo} to ${hi} more.`};
+      return {status:"applies", calc, text:`It has lasted ${A} ${unit}. With no other knowledge, the Copernican principle expects about another ${A}, with even odds of between ${lo} and ${hi} ${unit} more.`};
+    }},
+  prior_rule:{name:"Prior shape and prediction rule", ch:"6", assume:[],
+    spec:'shape = "typical", "heavy_tailed" or "steady_rate" from their answer; observed = the value so far; typical = the typical value if they gave one; unit',
+    tpl:{shape:null, observed:null, typical:null},
+    run(x){
+      const sh = x.en("shape", ["typical","heavy_tailed","steady_rate"], {normal:"typical", average:"typical", power_law:"heavy_tailed", enormous:"heavy_tailed", multiplicative:"heavy_tailed", erlang:"steady_rate", steady:"steady_rate", additive:"steady_rate"});
+      const ob = x.num("observed"), ty = x.num("typical"), unit = x.words("unit"), u = unit ? " "+unit : "";
+      if (!sh || !ob) return null;
+      const O = ob.raw+u, calc = "The rule follows from the shape you described; no number is estimated for you.";
+      const say = {typical:["cluster around a typical value","Average Rule", ty ? (ob.v<ty.v ? `predict close to the typical ${ty.raw}${u}` : `you are already past the typical ${ty.raw}${u}, so predict a little more than ${O}`) : `predict near what is typical, or a little more than ${O} if it is already past that`],
+        heavy_tailed:["include a few enormous ones","Multiplicative Rule",`expect a multiple of the ${O} so far: the bigger it already is, the bigger to expect`],
+        steady_rate:["happen at a fairly steady rate","Additive Rule",`expect about a constant amount more than the ${O} so far, however long it has gone`]}[sh];
+      return {status:"applies", calc, text:`You said cases like this ${say[0]}. That calls for the ${say[1]}: ${say[2]}.`};
+    }},
+  schedule:{name:"Scheduling rule", ch:"5", assume:["independent_tasks"],
+    spec:'tasks = [{"name","due","duration","weight"}] with only the fields they gave (same units); metric = "max_lateness", "number_late", "total_time" or "value" from their answer. Assumptions: independent_tasks',
+    tpl:{tasks:[], metric:null},
+    na:{independent_tasks:()=>"Some of these tasks have to wait for others, so a simple ordering rule does not settle it; start with what is blocking the important task."},
+    run(x){
+      const metric = x.en("metric", ["max_lateness","number_late","total_time","value"], {lateness:"max_lateness", fewest_late:"number_late", total_completion_time:"total_time", weighted:"value"});
+      if (!metric || !Array.isArray(x.f.tasks)) return null;
+      const need = {max_lateness:["due"], number_late:["due","duration"], total_time:["duration"], value:["weight","duration"]}[metric];
+      const ts = x.f.tasks.slice(0,6).map(t=>{ if (!t || typeof t!=="object") return null; const name = x.words(null, t.name); if (!name) return null;
+        const o = {name}; for (const k of need){ const v = x.num(null, t[k]); if (!v || !(v.v>=0)) return null; o[k] = v.v; } return o; }).filter(Boolean);
+      if (ts.length<2 || ts.length!==Math.min(6, x.f.tasks.length)) return null;
+      let order, late = [];
+      if (metric==="max_lateness") order = ts.slice().sort((a,b)=>a.due-b.due);
+      else if (metric==="total_time") order = ts.slice().sort((a,b)=>a.duration-b.duration);
+      else if (metric==="value") order = ts.slice().sort((a,b)=>b.weight/b.duration - a.weight/a.duration);
+      else { // Moore's algorithm: earliest due first; when one would be late, drop the longest scheduled so far
+        const on = []; let t = 0;
+        ts.slice().sort((a,b)=>a.due-b.due).forEach(task=>{ on.push(task); t += task.duration;
+          if (t > task.due){ const lg = on.reduce((m,y)=>y.duration>m.duration?y:m); on.splice(on.indexOf(lg),1); t -= lg.duration; late.push(lg); } });
+        order = [...on, ...late];
+      }
+      const names = order.map(t=>t.name).join(", then ");
+      const phrase = {max_lateness:"keeps the latest one as little late as possible", total_time:"finishes them soonest on average",
+        value:"gets the most value done soonest", number_late: late.length ? `leaves the fewest late (${joinAnd(late.map(t=>t.name))} still late)` : "leaves none late"}[metric];
+      const calc = {max_lateness:"Earliest due date first (Jackson's rule).", total_time:"Shortest task first (Smith's rule).",
+        value:"Highest importance ÷ time first: "+order.map(t=>`${t.name} ${fmtN(t.weight/t.duration)}`).join(", ")+".",
+        number_late:"Moore's algorithm: earliest due date first, dropping the longest task whenever one would be late."}[metric];
+      if (x.unk.length) return {status:"conditional", calc, text:`If none of these waits on another, doing them in the order ${names} ${phrase}, by your own numbers.`};
+      return {status:"applies", calc, text:`By your own numbers, doing them in the order ${names} ${phrase}.`};
+    }},
+  overfit:{name:"Overfitting check", ch:"7", assume:[],
+    spec:"n_cases = how many cases they reasoned from, n_factors = how many factors they named",
+    tpl:{n_cases:null, n_factors:null},
+    run(x){
+      const c = x.num("n_cases"), f = x.num("n_factors");
+      if (!c || !f || !(c.v>0) || f.v < c.v) return null;
+      return {status:"applies", calc:`${fmtN(f.v)} factors ≥ ${fmtN(c.v)} cases.`, text:`You named ${fmtN(f.v)} factors from ${fmtN(c.v)} cases. With that few cases, an account with fewer factors is more likely to predict the next one.`};
+    }},
+  backoff:{name:"Exponential backoff", ch:"10", assume:["failures_from_unreliability"],
+    spec:'attempts = how many times they tried; pattern = "same_gap", "growing_gap" or "stopped". Assumptions: failures_from_unreliability (false if trying causes harm)',
+    tpl:{attempts:null, pattern:null},
+    na:{failures_from_unreliability:()=>"If each attempt costs you or someone else harm, this is a decision about stopping, not a retry schedule."},
+    run(x){
+      const a = x.num("attempts"), pat = x.en("pattern", ["same_gap","growing_gap","stopped"], {same:"same_gap", regular:"same_gap", growing:"growing_gap", longer:"growing_gap", gave_up:"stopped", stop:"stopped"});
+      if (!a || !pat) return null;
+      const n = fmtN(a.v), calc = "No arithmetic: backoff doubles the wait after each failure instead of a fixed gap or a full stop.";
+      if (x.unk.length) return {status:"conditional", calc, text:`If the failures come from unreliability, not a real no: exponential backoff would lengthen the gap after each of your ${n} tries rather than keep pace or stop outright.`};
+      return {status:"applies", calc, text:{same_gap:`You have tried ${n} times at the same gap each time. Exponential backoff would lengthen the gap after each failure rather than keep pace or stop outright.`,
+        growing_gap:`You have tried ${n} times with a growing gap, which is what exponential backoff does: keep lengthening the gap after each failure rather than stopping outright.`,
+        stopped:`You tried ${n} times and then stopped. Exponential backoff would keep trying, with a longer gap after each failure, rather than stop outright.`}[pat]};
+    }},
+  cascade:{name:"Information cascade", ch:"11", assume:[],
+    spec:"evidence_is_others_choices = true only if they said their main evidence is what other people chose",
+    tpl:{evidence_is_others_choices:null},
+    run(x){
+      if (!x.bool("evidence_is_others_choices")) return null;
+      const q = x.quotes[0].split(" ").slice(0,12).join(" ");
+      return {status:"applies", calc:"No arithmetic: this flags where the evidence comes from.", text:`Your main evidence is that others chose it (“${q}”). If they too were following earlier choices, their choices carry less information than they seem to.`};
+    }},
+  quit_rounds:{name:"When to quit (burglar problem)", ch:"1", assume:["one_failure_ends_it","independent_rounds"],
+    spec:"p_success = their percentage chance of success each round. Assumptions: one_failure_ends_it, independent_rounds",
+    tpl:{p_success:null},
+    na:{one_failure_ends_it:()=>null, independent_rounds:()=>null},
+    run(x){
+      const p = x.num("p_success", null, true); if (!p || !(p.v>0) || p.v>=95) return null;
+      const P = fmtN(p.v), R = fmtN(p.v/(100-p.v)), calc = `${P} / (100 − ${P}) = ${R}.`;
+      if (x.unk.length) return {status:"conditional", calc, text:`${ifThese(x.unk, {one_failure_ends_it:"one failure ends it", independent_rounds:"each round is independent"})}, then with a ${P}% chance each round the quitting rule suggests about ${R} rounds.`};
+      return {status:"applies", calc, text:`With a ${P}% chance each round and one failure ending it, the quitting rule suggests about ${R} rounds.`};
+    }}
+};
+// The person's own words: the claim and every typed answer (not canned "I'm stuck" text or a chosen path).
+function personTexts(state){ return [state.claim0, ...answersOf(state).filter(a=>!a.stuck && !a.kind).map(a=>a.text)].filter(Boolean); }
+// The shape whose check the verdict may show. Personal claims only if the person framed it as a search, trial or schedule.
+function algoShape(state){
+  const sh = shapeFor(state); if (!sh) return null;
+  if (state.claimType==="personal" && !state.shapeLocked && !guessShape(personTexts(state).join(" \n "), "personal")) return null;
+  return sh;
+}
+const toBool = v => v===true || /^(true|yes)$/i.test(String(v)) ? true : v===false || /^(false|no)$/i.test(String(v)) ? false : null;
+function algorithmicCheck(raw, texts, shapeKey){
+  if (!raw || typeof raw!=="object") return null;
+  const id = String(raw.rule||"").toLowerCase().trim().replace(/[\s-]+/g,"_"), R = ALGO_RULES[id];
+  if (!R || (shapeKey && !(SHAPE[shapeKey] && SHAPE[shapeKey].rules.includes(id)))) return null;
+  // 1. Quotes: keep those that really are the person's words (at least two words).
+  const hay = (texts||[]).map(normText).join("\n");
+  let qs = raw.quotes!=null ? raw.quotes : raw.quote;
+  qs = (Array.isArray(qs) ? qs : [qs]).filter(q=>typeof q==="string").flatMap(q=>q.split(/\s*(?:\.\.\.|…)\s*/));
+  const quotes = [], rejected = [];
+  qs.forEach(q=>{ const c = cleanSnippet(q); if (!c) return;
+    if (c.split(" ").length>=2 && c.length>=6 && hay.includes(c)){ if (!quotes.some(x=>cleanSnippet(x)===c)) quotes.push(String(q).replace(/\s+/g," ").trim().replace(/^["“'‘]+|["”'’]+$/g,"")); }
+    else rejected.push(String(q).trim()); });
+  if (!quotes.length) return null; // nothing the person verifiably said: show nothing
+  // 2. Inputs: a number counts only if it occurs in a kept quote (each occurrence used once); words only if quoted.
+  const f = Object.assign({}, raw, raw.inputs||{}, raw.assumptions||{});
+  const pool = quotes.flatMap(numbersIn), used = new Set(), dropped = [];
+  const x = {f, quotes,
+    num(name, val, pct){
+      const v0 = name ? f[name] : val; if (v0==null || v0==="") return null;
+      let v = typeof v0==="number" ? v0 : parseFloat(String(v0).replace(/[,$£€₹%\s]/g,""));
+      if (!isFinite(v)){ if (name) dropped.push(name); return null; }
+      const cands = pct && v>0 && v<1 ? [v, v*100] : [v];
+      for (const c of cands){ const i = pool.findIndex((t,j)=>!used.has(j) && Math.abs(t.v-c)<1e-9);
+        if (i>=0){ used.add(i); return {v:c, raw:pool[i].raw}; } }
+      dropped.push(name||"value"); return null;
+    },
+    words(name, val){
+      const w = name ? f[name] : val; if (typeof w!=="string" || !w.trim()) return null;
+      const c = cleanSnippet(w); if (c.length>=2 && quotes.some(q=>cleanSnippet(q).includes(c))) return w.replace(/\s+/g," ").trim();
+      dropped.push(name||"name"); return null;
+    },
+    en(name, allowed, alias){ const w = String(f[name]||"").toLowerCase().trim().replace(/[\s-]+/g,"_"); return allowed.includes(w) ? w : (alias||{})[w] || null; },
+    bool(name){ return toBool(f[name]); }};
+  const A = Object.fromEntries(R.assume.map(k=>[k, toBool(f[k])]));
+  x.unk = R.assume.filter(k=>A[k]===null);
+  // 3. A failed assumption: say which, and that the rule does not apply (some rules simply stay silent).
+  const failed = R.assume.find(k=>A[k]===false);
+  let out = null;
+  if (failed){ const t = R.na && R.na[failed] ? R.na[failed](x) : null; out = t ? {status:"not_applicable", text:t, calc:""} : null; }
+  else out = R.run(x);
+  // A value the model reported for this rule that is not in the person's words means the extraction is not
+  // trustworthy: show nothing rather than a computation built on a misread.
+  if (!out || dropped.length) return null;
+  return {rule:id, name:R.name, ch:R.ch, status:out.status, text:out.text, calc:out.calc||"", quotes:quotes.slice(0,3), dropped, rejected:rejected.length};
+}
+
 if (typeof window!=="undefined" && window.__TS_TEST__===true)
   window.__TS_TEST__ = {pushbackValue, reduceTurn, clampScores, closeChallenges, raiseChallenge, ethicsFamilies,
-    movesFor, guessClaimType, CONFIG, DIMENSIONS, MOVES, CLAIM_TYPES};
+    movesFor, guessClaimType, guessShape, normShape, shapeFor, algorithmicCheck, numbersIn, lookCount,
+    CONFIG, DIMENSIONS, MOVES, CLAIM_TYPES, DECISION_SHAPES, ALGO_RULES};
 /* OPTIMIZER:END */
 
 const $ = id => document.getElementById(id);
@@ -871,8 +1212,9 @@ let state = fresh(), ctl = null, busy = false;
 let sampleFn = null, downloads = null;
 const inClaude = !!(window.claude && window.claude.use);
 
+// v3.1 added decisionShape and shapeLocked; older v3 saves lack them and simply have no shape (no key bump needed).
 function fresh(){ return {v:3, mode:"Clarify", claim0:"", turns:[], versions:[], assumptions:[], scores:{}, stage:"definition", phase:"start", summary:null, fast:false,
-  claimType:null, claimTypeLocked:false, challenges:[], history:[], opt:{lowStreak:0, graceUntil:0, last:null}, verdict:null}; }
+  claimType:null, claimTypeLocked:false, decisionShape:null, shapeLocked:false, challenges:[], history:[], opt:{lowStreak:0, graceUntil:0, last:null}, verdict:null}; }
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
 function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE)||"null"); return s && s.v===3 && s.claim0 ? s : null; }catch(e){ return null; } }
 function getKey(){ try{ return localStorage.getItem(KEYSTORE)||""; }catch(e){ return ""; } }
@@ -1201,7 +1543,16 @@ $("ctypeSel").onchange = e => {
   const v=e.target.value; e.target.value="";
   if (!CT[v]) return;
   state.claimType=v; state.claimTypeLocked=true;
+  if (!state.shapeLocked && !SHAPE[state.decisionShape]) state.decisionShape=guessShape(state.claim0, v);
   if (state.opt.last) state.opt.last = pushbackValue(state, {evaluate:false});
+  save(); renderLedger();
+};
+
+$("shapeSel").append(chOpt("","Change"), ...DECISION_SHAPES.map(s=>chOpt(s.key, `${s.name} · ch. ${s.ch}`)), chOpt("none","None of these"));
+$("shapeSel").onchange = e => {
+  const v=e.target.value; e.target.value="";
+  if (!SHAPE[v] && v!=="none") return;
+  state.decisionShape = SHAPE[v] ? v : null; state.shapeLocked=true; // the person's choice wins over the model's
   save(); renderLedger();
 };
 
@@ -1215,7 +1566,7 @@ $("startBtn").onclick = async () => {
   const c=$("claimIn").value.trim();
   if(!c){ $("claimIn").focus(); $("claimIn").placeholder=PROVIDER?"Type or say one idea, claim, or argument first.":"Type one idea, claim, or argument first."; return; }
   const m=state.mode; state=fresh(); state.mode=m; state.claim0=c; state.fast=$("fastIn").checked;
-  state.claimType=guessClaimType(c);
+  state.claimType=guessClaimType(c); state.decisionShape=guessShape(c, state.claimType);
   state.versions=[c]; state.phase="session"; renderAll(); save(); await botTurn();
 };
 
@@ -1245,9 +1596,21 @@ function ethicsLine(){
   const f = ethicsFamilies(state.turns);
   return `\nEthical claim: test it under at least two framework families (outcomes; duty and rights; fairness (contract); character and care) and never say which framework wins. Families answered so far: ${f.join(", ")||"none"}. Consequences cannot go above 3 until two families are answered. If frameworks conflict and the person states how they weigh them, that settles the point.`;
 }
+// Decision shape lines for the turn prompt (empty for claims a shape does not apply to).
+function shapeBlock(classify){
+  const sh = shapeFor(state);
+  if (!SHAPE_TYPES.includes(state.claimType)) return {text:"", json:""};
+  let t = classify && !state.shapeLocked
+    ? `Decision shape (decision, predictive or personal claims only; else null), after Christian & Griffiths, Algorithms to Live By: ${DECISION_SHAPES.map(x=>`${x.key} (${x.desc.toLowerCase()})`).join(", ")}. A first guess from its wording: ${state.decisionShape||"null"}.`
+    : sh ? `Decision shape: ${sh.key} (${sh.name}, ch. ${sh.ch}). ${state.shapeLocked ? "Set by the person: keep it." : "Change it only if the decision changes kind."}`
+    : `Decision shape: null. Set one of ${DECISION_SHAPES.map(x=>x.key).join(", ")} only if the decision clearly has that shape.`;
+  if (sh) t += `\nFrames for this shape: ${sh.frames.filter(id=>MOVE[id]).join(", ")}. Prefer one when the answer touches the search, horizon, schedule or track record. Ask for the person's own numbers (how many, how long, how often); never supply a number yourself.`;
+  return {text:"\n"+t, json:`"decision_shape":${sh ? JSON.stringify(sh.key) : "null"},`};
+}
 function turnPrompt(extra){
   const n = answersOf(state).length;
   const classify = n===0 && !state.claimTypeLocked;
+  const shp = shapeBlock(n===0);
   return `${MARK}
 You are the coach in Thinking Sharpener, a Socratic critical-thinking tool. You help the person examine THEIR OWN claim until it is clear, consistent and defensible.
 
@@ -1270,7 +1633,7 @@ Stages, in order; advance only when earned:
 ${STAGES.map(s=>`- ${s.key}: ${s.hint}`).join("\n")}
 
 Moves. Pick one and put its id in "move":
-${movesFor(state.claimType, state.mode).map(m=>`- ${m.id} (${m.name}, ${m.by}): ${m.template}`).join("\n")}
+${movesFor(state.claimType, state.mode, null, shapeFor(state) && shapeFor(state).key).map(m=>`- ${m.id} (${m.name}, ${m.by}): ${m.template}`).join("\n")}
 
 ${challengeBlock()}
 "challenge": the challenge your new question raises: {"id":"short-slug","dim":"a test key","text":"under 12 words"}, or null.
@@ -1280,7 +1643,7 @@ Score each test 0-5, judging the CURRENT state of their thinking:
 ${dimLines()}
 0 = not yet examined; 1 = absent or contradicted; 2 = weak; 3 = adequate; 4 = strong; 5 = exemplary. Strict but fair: a first claim usually scores 0-2. Lower a score only for a NEW problem, never again for a settled challenge.${ethicsLine()}
 
-Claim type: ${classify ? `classify the claim as one of ${CLAIM_TYPES.map(c=>c.key).join(", ")} (normative = ethical or evaluative). A first guess from its wording: ${state.claimType}.` : `${state.claimType} (${ctName()}). Re-classify only if the claim changes kind.`}
+Claim type: ${classify ? `classify the claim as one of ${CLAIM_TYPES.map(c=>c.key).join(", ")} (normative = ethical or evaluative). A first guess from its wording: ${state.claimType}.` : `${state.claimType} (${ctName()}). Re-classify only if the claim changes kind.`}${shp.text}
 "claim_now": their current claim in at most 30 words, built ONLY from their words and ideas.
 "assumption": one NEW unstated assumption their reasoning relies on, neutral, under 15 words, or "". Already listed: ${state.assumptions.length ? state.assumptions.map(a=>'"'+a+'"').join("; ") : "none"}.
 "ready_for_verdict": true only if more questions are unlikely to improve their thinking.
@@ -1294,9 +1657,21 @@ ${transcript() || "(none yet: ask your opening question)"}
 ${extra||""}
 
 Reply with only this JSON object and no other text:
-{"claim_type":"${state.claimType||"empirical"}","stage":"definition","move":"define_terms","reflect":"","question":"...","challenge":{"id":"define-term","dim":"clarity","text":"..."},"updates":[],"new_info":false,"paths":[],"assumption":"","claim_now":"...","scores":{${DIM_KEYS.map(k=>`"${k}":0`).join(",")}},"ready_for_verdict":false}`;
+{"claim_type":"${state.claimType||"empirical"}",${shp.json}"stage":"definition","move":"define_terms","reflect":"","question":"...","challenge":{"id":"define-term","dim":"clarity","text":"..."},"updates":[],"new_info":false,"paths":[],"assumption":"","claim_now":"...","scores":{${DIM_KEYS.map(k=>`"${k}":0`).join(",")}},"ready_for_verdict":false}`;
+}
+// The verdict's algorithmic check: the model only copies the person's numbers and words; algorithmicCheck() does the rest.
+function algoBlock(){
+  const sh = algoShape(state); if (!sh) return {text:"", json:""};
+  const rules = sh.rules.filter(id=>ALGO_RULES[id]), first = ALGO_RULES[rules[0]];
+  const tpl = Object.assign({rule:rules[0], quotes:["the person's exact words"]}, first.tpl, Object.fromEntries(first.assume.map(k=>[k,null])));
+  return {text:`
+Algorithmic check. Decision shape: ${sh.name} (Christian & Griffiths, Algorithms to Live By, ch. ${sh.ch}). Fill "algo" for ONE rule, by EXTRACTING only what the person typed:
+${rules.map(id=>`- ${id}: ${ALGO_RULES[id].spec}.`).join("\n")}
+Copy each number exactly as they wrote it; never estimate, convert, round or invent one, and do not compute anything. An assumption is true or false only if they said so, else null. "quotes": the exact words each number or answer came from, copied character for character from their messages. If they gave none of these numbers, "algo": null.`,
+    json:`,"algo":${JSON.stringify(tpl)}`};
 }
 function verdictPrompt(){
+  const al = algoBlock();
   return `${MARK}
 You are closing the questioning in Thinking Sharpener, a Socratic critical-thinking exercise. Give a verdict on the SOUNDNESS OF THE REASONING as the person argued it in this conversation.
 
@@ -1318,9 +1693,9 @@ Assumptions surfaced: ${state.assumptions.join("; ") || "none"}
 
 Conversation:
 ${transcript()}
-
+${al.text}
 Reply with only this JSON object:
-{"soundness":"sound_with_caveats","headline":"one line, under 25 words","reasons":[{"dim":"evidence","ok":true,"why":"..."}],"caveats":["..."],"strongest":"the strongest version of their claim, in their own words","would_change":"what would change this verdict"}
+{"soundness":"sound_with_caveats","headline":"one line, under 25 words","reasons":[{"dim":"evidence","ok":true,"why":"..."}],"caveats":["..."],"strongest":"the strongest version of their claim, in their own words","would_change":"what would change this verdict"${al.json}}
 reasons: 2-4 items; dim is a test key (${DIM_KEYS.join(", ")}); ok is true if that test passed, false if it failed. caveats: 0-3 conditions under which the claim holds.`;
 }
 function summaryPrompt(){
@@ -1381,7 +1756,7 @@ function cleanTurn(d){
   ct = String(ct||"").toLowerCase().trim(); ct = CT_ALIAS[ct] || ct;
   const c = d.challenge;
   return {
-    claim_type: ct,
+    claim_type: ct, decision_shape: normShape(d.decision_shape),
     stage: STAGES.some(s=>s.key===d.stage) ? d.stage : state.stage,
     move: mv ? mv.id : "", moveRaw: mv ? "" : raw.slice(0,40),
     reflect:String(d.reflect||""), question:String(d.question),
@@ -1483,13 +1858,18 @@ function cleanVerdict(d){
   return {soundness:SOUNDNESS[key] ? key : "not_yet_sound", headline:headline.slice(0,300), reasons,
     caveats:list(d.caveats).slice(0,4), strongest:String(d.strongest||"").trim(), would_change:String(d.would_change||"").trim()};
 }
+// The verdict's algorithmic check, validated against the person's own words. null when none applies.
+function verdictAlgo(d){
+  const sh = algoShape(state); if (!sh || !d || typeof d!=="object" || !d.algo) return null;
+  try{ return algorithmicCheck(d.algo, personTexts(state), sh.key); }catch(e){ return null; }
+}
 async function runVerdict(res){
   if (busy) return;
   setBusy(true); const th=addThinking("Weighing how sound the reasoning is"); ctl=new AbortController();
   try{
     const d = await ask(verdictPrompt(), {signal:ctl.signal, maxTokens:1500, kind:"verdict"});
     th.remove();
-    const v = cleanVerdict(d);
+    const v = cleanVerdict(d); v.algo = verdictAlgo(d);
     v.n = answersOf(state).length; v.total = totalOf(state.scores); v.why = res ? res.reasons.slice(0,3) : [];
     state.turns.push({role:"verdict", data:v}); state.verdict = v;
     save(); renderSession(); speak({reflect:SOUNDNESS[v.soundness].label+". "+v.headline});
@@ -1517,7 +1897,7 @@ async function wrapUp(){
       sc.consequences.score=3; sc.consequences.why += " (Held at 3: tested under fewer than two ethical frameworks.)";
     }
     if (needV && ver.status==="fulfilled" && ver.value){
-      try{ const v=cleanVerdict(ver.value); v.n=n; v.total=totalOf(state.scores); v.why=["Given at wrap-up."];
+      try{ const v=cleanVerdict(ver.value); v.algo=verdictAlgo(ver.value); v.n=n; v.total=totalOf(state.scores); v.why=["Given at wrap-up."];
         state.turns.push({role:"verdict", data:v}); state.verdict=v; }catch(_){ /* summary still shows; verdict is optional */ }
     }
     state.summary={landed:String(d.landed||""), changed:String(d.changed||""), strongest:String(d.strongest||""), scores:sc,
@@ -1558,6 +1938,7 @@ function verdictEl(v, actions){
     card.appendChild(ul);
   }
   const sub=(h, node)=>{ const s=el("div","vsub"); s.append(el("h4",null,h), node); card.appendChild(s); };
+  if (v.algo) card.appendChild(algoEl(v.algo));
   if (v.caveats.length){ const ul=el("ul"); v.caveats.forEach(c=>ul.appendChild(el("li",null,c))); sub("Holds if", ul); }
   if (v.strongest) sub("Strongest version, in your words", el("p","vstrong",v.strongest));
   if (v.would_change) sub("What would change this verdict", el("p",null,v.would_change));
@@ -1569,6 +1950,19 @@ function verdictEl(v, actions){
     a.append(pf,wu); card.appendChild(a);
   }
   return card;
+}
+const ALGO_STATUS = {applies:"Applies", conditional:"If", not_applicable:"Does not apply"};
+const algoSource = a => `${a.name}, Christian & Griffiths ch.\u00a0${a.ch}`;
+const algoFine = a => [a.quotes.length ? "From your words: "+a.quotes.map(q=>`“${q}”`).join(" · ")+"." : "",
+  a.calc ? "Worked out on this page: "+a.calc : "",
+  (a.dropped||[]).length + (a.rejected||0) ? `${plural((a.dropped||[]).length + (a.rejected||0),"extracted item")} not found in your words, so left out.` : "",
+  "Advisory: it does not change the verdict or the scores."].filter(Boolean);
+// The algorithmic check inside a verdict card: rule and chapter, one sentence, then the evidence and arithmetic.
+function algoEl(a){
+  const s=el("div","vsub valgo"); const h=el("h4",null,"Algorithmic check"); h.appendChild(el("small",null,"· "+algoSource(a)));
+  const p=el("p"); p.append(el("b","vtag"+(a.status==="not_applicable"?" na":""), ALGO_STATUS[a.status]||"Note"), document.createTextNode(" "+a.text));
+  s.append(h, p, el("p","vfine",algoFine(a).join(" ")));
+  return s;
 }
 function renderSession(){
   renderStages();
@@ -1640,6 +2034,11 @@ function renderLedger(){
   $("band").textContent=band(t,any);
   $("ledgerMini").textContent = any ? `${t}/${MAX_SCORE} · ${band(t,any)}` : "";
   $("ctypeTxt").textContent = "Claim type: "+(CT[state.claimType] ? CT[state.claimType].name : "–");
+  const sh=shapeFor(state);
+  $("shapeRow").hidden = !SHAPE_TYPES.includes(state.claimType);
+  $("shapeTxt").textContent = "Decision shape: "+(sh ? `${sh.name}\u00a0·\u00a0ch.\u00a0${sh.ch}` : "–");
+  $("shapeTxt").title = sh ? `${sh.desc}. After Christian & Griffiths, Algorithms to Live By, ch. ${sh.ch}. Frames: ${sh.frames.map(id=>MOVE[id].name).join(", ")}.${state.shapeLocked?" Set by you.":""}`
+    : "No decision shape. Choose one if your decision is a search, a trade-off between new and known, a schedule, a prediction, or a retry.";
   const m=$("meters"); m.textContent="";
   DIMENSIONS.forEach(d=>{
     const v=Number(s[d.key])||0;
@@ -1662,7 +2061,8 @@ const chText = c => `${STATUS_LABEL[c.status]}${c.auto?" after its follow-up":""
 function renderSummary(){
   const s=state.summary; if(!s) return;
   const n=answersOf(state).length;
-  $("sumMeta").textContent=`${state.mode} session · ${ctName()} claim · ${n} exchange${n===1?"":"s"} · ${state.versions.length} claim version${state.versions.length===1?"":"s"}`;
+  const shS=shapeFor(state);
+  $("sumMeta").textContent=`${state.mode} session · ${ctName()} claim${shS?` · ${shS.name} (ch. ${shS.ch})`:""} · ${n} exchange${n===1?"":"s"} · ${state.versions.length} claim version${state.versions.length===1?"":"s"}`;
   $("sLanded").textContent=s.landed; $("sChanged").textContent=s.changed; $("sStrong").textContent=s.strongest;
   $("sVerdict").textContent=""; $("sVerdict").hidden=!state.verdict; if (state.verdict) $("sVerdict").appendChild(verdictEl(state.verdict, false));
   const flat={}; DIM_KEYS.forEach(k=>flat[k]=s.scores[k].score); const t=total(flat);
@@ -1681,7 +2081,8 @@ function renderSummary(){
 function verdictText(v){
   if (!v) return "";
   const r = v.reasons.map(x=>`- **${x.ok===true?"Passed":x.ok===false?"Failed":"Note"}${x.dim?" · "+DIM[x.dim].name:""}:** ${x.why}`).join("\n");
-  return `## Verdict: ${SOUNDNESS[v.soundness].label}\n\n${v.headline}\n\n${r}\n` +
+  const a = v.algo ? `\n**Algorithmic check (${algoSource(v.algo).replace(/\u00a0/g," ")}) · ${ALGO_STATUS[v.algo.status]||"Note"}:** ${v.algo.text}\n\n*${algoFine(v.algo).join(" ")}*\n` : "";
+  return `## Verdict: ${SOUNDNESS[v.soundness].label}\n\n${v.headline}\n\n${r}\n${a}` +
     (v.caveats.length ? `\n**Holds if:**\n${v.caveats.map(c=>"- "+c).join("\n")}\n` : "") +
     (v.strongest ? `\n**Strongest version, in your words:** ${v.strongest}\n` : "") +
     (v.would_change ? `\n**What would change this verdict:** ${v.would_change}\n` : "") +
@@ -1691,7 +2092,7 @@ function summaryText(){
   const s=state.summary, L=a=>(a.length?a:["None noted"]).map(x=>"- "+x).join("\n");
   const flat={}; DIM_KEYS.forEach(k=>flat[k]=s.scores[k].score); const t=total(flat);
   const card=DIMENSIONS.map(d=>`- **${d.name}** (${d.trad.join(", ")}): ${s.scores[d.key].score}/5. ${s.scores[d.key].why}`).join("\n");
-  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Claim type:** ${ctName()}\n**Mode:** ${state.mode}\n**Thinking score:** ${t}/${MAX_SCORE} (${band(t,true)})\n\n${verdictText(state.verdict)}## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Challenges examined\n${L(state.challenges.map(chText))}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nThinking Sharpener, created by Jukta Basu Mallik\n`;
+  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Claim type:** ${ctName()}\n${shapeFor(state)?`**Decision shape:** ${shapeFor(state).name} (after Christian & Griffiths, Algorithms to Live By, ch. ${shapeFor(state).ch})\n`:""}**Mode:** ${state.mode}\n**Thinking score:** ${t}/${MAX_SCORE} (${band(t,true)})\n\n${verdictText(state.verdict)}## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Challenges examined\n${L(state.challenges.map(chText))}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nThinking Sharpener, created by Jukta Basu Mallik\n`;
 }
 function flash(m){ const n=$("sumNote"); n.textContent=m; n.hidden=false; setTimeout(()=>n.hidden=true,3000); }
 $("copyBtn").onclick=()=>{ const t=summaryText(); if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>flash("Copied"),()=>flash("Copy was blocked here. Select the text above instead.")); else flash("Copy was blocked here. Select the text above instead."); };

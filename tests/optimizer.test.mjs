@@ -189,9 +189,9 @@ test("no score double jeopardy: a dimension with only settled challenges cannot 
   assert.equal(T.clampScores({evidence:3}, {evidence:2}, {challenges:[]}).scores.evidence, 2);
 });
 
-test("move library: 42 unique moves, every reference resolves, prompts get 12-16 moves", () => {
-  assert.equal(T.MOVES.length, 42);
-  assert.equal(new Set(T.MOVES.map(m=>m.id)).size, 42);
+test("move library: 60 unique moves, every reference resolves, prompts get 10-16 moves", () => {
+  assert.equal(T.MOVES.length, 60);
+  assert.equal(new Set(T.MOVES.map(m=>m.id)).size, 60);
   assert.equal(T.DIMENSIONS.length, 7);
   assert.equal(T.CLAIM_TYPES.length, 7);
   const ids = new Set(T.MOVES.map(m=>m.id));
