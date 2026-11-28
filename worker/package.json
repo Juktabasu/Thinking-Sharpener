@@ -1,0 +1,16 @@
+{
+  "name": "thinking-sharpener-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free Gemini + Whisper proxy for Thinking Sharpener (Cloudflare Workers Free plan)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}
