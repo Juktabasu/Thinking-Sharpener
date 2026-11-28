@@ -1,0 +1,44 @@
+# Thinking Sharpener proxy (Cloudflare Workers Free plan). No secrets in this file.
+# The Gemini key is set once with:  npx wrangler secret put GEMINI_API_KEY
+name = "thinking-sharpener-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Run the Worker near Google's API rather than near the user. This also avoids Gemini's
+# "user location is not supported" error when the nearest Cloudflare data center is in an unsupported region.
+[placement]
+mode = "smart"
+
+# Dashboard logs (metadata only: the Worker never logs prompts, transcripts or IP addresses).
+[observability]
+enabled = true
+
+[vars]
+# Comma-separated. "http://localhost:*" means any port. Add "capacitor://localhost,https://localhost" for app builds.
+ALLOWED_ORIGINS = "https://juktabasu.github.io,http://localhost:*,http://127.0.0.1:*"
+# Tried in order; the next one is used when a model answers 429 (quota), 5xx, times out or no longer exists.
+MODELS = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+# Every /chat prompt must contain this exact text, so the proxy cannot be used as a general free AI. "" turns the check off.
+APP_MARKER = "[thinking-sharpener/v2]"
+# Gemini 3 thinking levels for the app's "fast" and normal ("deep") paths. "none" sends no thinking setting.
+THINKING_FAST = "minimal"
+THINKING_DEEP = "low"
+TIMEOUT_MS = "25000"
+STT_MODEL = "@cf/openai/whisper-large-v3-turbo"
+# Days reset at midnight Pacific (when Gemini's daily quotas reset).
+# Set chat_global_per_day to about 95% of the two models' combined requests-per-day in AI Studio.
+LIMITS = { chat_per_ip_per_min = 6, chat_per_ip_per_day = 60, chat_global_per_day = 950, stt_per_ip_per_min = 4, stt_per_ip_per_day = 20, stt_global_per_day = 300, max_prompt_chars = 60000, max_audio_bytes = 10485760, min_answer_tokens = 256, max_answer_tokens = 4000, thinking_headroom_fast = 1024, thinking_headroom_deep = 4096 }
+
+# Rate-limit counters. SQLite-backed Durable Objects are available on the Workers Free plan.
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Quota"]
+
+# Workers AI (Whisper) for POST /transcribe. Free daily allocation; delete these two lines to turn /transcribe off.
+[ai]
+binding = "AI"
