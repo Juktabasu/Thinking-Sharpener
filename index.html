@@ -1,17 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>Thinking Sharpener</title>
 <meta name="author" content="Jukta Basu Mallik">
-<meta name="description" content="Thinking Sharpener, by Jukta Basu Mallik: a Socratic thinking coach that asks, never answers, and scores your reasoning against six philosophical tests.">
+<meta name="description" content="Thinking Sharpener, by Jukta Basu Mallik: a Socratic thinking coach that asks before it judges: it scores your reasoning on seven tests drawn from philosophy, science, ethics and decision-making, then gives a verdict on its soundness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
-/* Layout: a thinking desk. Conversation on the left; on the right a ledger that shows the claim sharpening, scored against six philosophical tests. Stacks on phones. */
+/* Layout: a thinking desk. Conversation on the left; on the right a ledger that shows the claim sharpening, scored on seven tests, the open challenges, and the value of pushing further. Stacks on phones. */
 :root{
   --bg:#F1F3F0; --surface:#FBFCFA; --ink:#1A1E23; --muted:#5B646D; --line:#D7DBD4;
   --accent:#2C47CF; --accent-ink:#FFFFFF; --mark-soft:rgba(243,214,75,.45); --mark:#E2C232;
-  --warn:#A86A12; --rec:#C2362B; --rec-ink:#FFFFFF; --rec-soft:rgba(194,54,43,.35);
+  --warn:#A86A12; --rec:#C2362B; --rec-ink:#FFFFFF; --rec-soft:rgba(194,54,43,.35); --ok:#2B7A4B;
   --display:"Literata", Georgia, "Times New Roman", serif;
   --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -20,11 +20,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111417; --surface:#181C20; --ink:#E7EAE5; --muted:#99A2AA; --line:#2B3036;
   --accent:#8FA3FF; --accent-ink:#0E1220; --mark-soft:rgba(217,185,52,.28); --mark:#D9B934;
-  --warn:#E0A54A; --rec:#FF7A6B; --rec-ink:#1A0B09; --rec-soft:rgba(255,122,107,.32); color-scheme:dark}}
+  --warn:#E0A54A; --rec:#FF7A6B; --rec-ink:#1A0B09; --rec-soft:rgba(255,122,107,.32); --ok:#72C792; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111417; --surface:#181C20; --ink:#E7EAE5; --muted:#99A2AA; --line:#2B3036;
   --accent:#8FA3FF; --accent-ink:#0E1220; --mark-soft:rgba(217,185,52,.28); --mark:#D9B934;
-  --warn:#E0A54A; --rec:#FF7A6B; --rec-ink:#1A0B09; --rec-soft:rgba(255,122,107,.32); color-scheme:dark}
+  --warn:#E0A54A; --rec:#FF7A6B; --rec-ink:#1A0B09; --rec-soft:rgba(255,122,107,.32); --ok:#72C792; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -74,9 +74,9 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 .ex small{display:block;font:500 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .method{border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
 .lenslist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.lenslist li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:13.5px}
+.lenslist li{display:grid;gap:2px;font-size:13.5px}
 .lenslist li b{font-weight:600}
-.lenslist li b small{display:block;font:500 11px/1.3 var(--mono);color:var(--muted);letter-spacing:.04em}
+.lenslist li b small{font:500 11px/1.3 var(--mono);color:var(--muted);letter-spacing:.02em;margin-left:8px}
 .lenslist li span{color:var(--muted)}
 .epigraph{font:italic 400 14px/1.5 var(--display);color:var(--muted);margin:18px 0 0}
 
@@ -110,7 +110,7 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 .tools .spacer{flex:1}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
 
-.ledger{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.ledger{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;max-height:calc(100vh - env(safe-area-inset-top,0px) - 24px);overflow-y:auto;overscroll-behavior:contain}
 .ledgerBody{display:flex;flex-direction:column;gap:18px}
 .claimNow{font:400 18px/1.45 var(--display);margin:0}
 .claimNow mark{background:linear-gradient(transparent 58%,var(--mark-soft) 58%);color:inherit}
@@ -119,9 +119,10 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 .scoreHead strong small{font:500 12px var(--mono);color:var(--muted)}
 .band{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
 .meters{display:grid;gap:9px;margin-top:10px}
-.meter{display:grid;grid-template-columns:104px minmax(0,1fr) 26px;gap:10px;align-items:center;font-size:13px}
-.meter .lab{line-height:1.2}
-.meter .lab small{display:block;font:500 10.5px/1.2 var(--mono);color:var(--muted)}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:3px 10px;align-items:center;font-size:13px}
+.meter .lab{line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.meter .lab small{font:500 10.5px/1.2 var(--mono);color:var(--muted);margin-left:6px}
+.meter .bar{grid-column:1/-1;grid-row:2}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar > span{display:block;height:100%;background:var(--accent);transition:width .5s}
 @media (prefers-reduced-motion:reduce){.bar > span{transition:none}}
@@ -135,6 +136,56 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 .assume li.empty{padding-left:0;color:var(--muted);font-style:italic}
 .assume li.empty::before{display:none}
 details.ledger > summary{display:none}
+
+/* claim type, value of pushing further, challenges */
+.ctype{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.ctype span{color:var(--ink);font-weight:500}
+.ctype select{font:500 12px var(--body);color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 6px;max-width:100%}
+.pvHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lvl{font:500 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--muted);font-variant-numeric:tabular-nums}
+.lvl.high{color:var(--accent)} .lvl.medium{color:var(--warn)} .lvl.low{color:var(--muted)}
+.pvbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.pvbar > span{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+@media (prefers-reduced-motion:reduce){.pvbar > span{transition:none}}
+ul.why{margin:0;padding-left:16px;display:grid;gap:3px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.pvMore{margin-top:6px}
+.pvMore summary,.chDone summary{font-size:12px;color:var(--muted);cursor:pointer}
+.pvMore[open] summary{margin-bottom:8px}
+.pvt{width:100%;border-collapse:collapse;font:12px/1.35 var(--body);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.pvt td,.pvt th{padding:4px 0;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.pvt td:not(:first-child),.pvt th:not(:first-child){text-align:right;padding-left:8px;font-family:var(--mono);white-space:nowrap}
+.pvt th{font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0}
+.pvt td small{display:block;color:var(--muted);font-size:11px}
+.fine{font-size:11.5px;color:var(--muted);margin:0 0 8px}
+.chal{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px;line-height:1.4}
+.chal li{padding-left:14px;position:relative;overflow-wrap:anywhere}
+.chal li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.chal li.open::before{background:var(--warn)}
+.chal li.answered::before,.chal li.narrowed::before,.chal li.conceded::before{background:var(--ok)}
+.chal li.parked::before{background:transparent;border:1.5px solid var(--muted);box-sizing:border-box}
+.chal li b{font:500 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chal li small{font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.chal li.empty{padding-left:0;color:var(--muted);font-style:italic}
+.chal li.empty::before{display:none}
+.chDone ul{margin-top:8px}
+
+/* verdict card */
+.verdict{--vc:var(--warn);max-width:62ch;min-width:0;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.verdict[data-s="sound"]{--vc:var(--ok)} .verdict[data-s="sound_with_caveats"]{--vc:var(--accent)} .verdict[data-s="unsound"]{--vc:var(--rec)}
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.vhead .eyebrow{margin:0}
+.vbadge{font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--vc);border:1.5px solid var(--vc);border-radius:999px;padding:5px 10px}
+.vline{font:400 20px/1.4 var(--display);margin:0;text-wrap:pretty}
+.vreasons{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.vtag{font:500 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.vtag.pass{color:var(--ok)} .vtag.fail{color:var(--rec)} .vtag.note{color:var(--muted)}
+.vsub h4{font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.vsub p,.vsub ul{margin:0;font-size:14px}
+.vsub ul{padding-left:18px}
+.vstrong{font:italic 400 16px/1.45 var(--display)!important}
+.vwhy{font-size:12.5px;color:var(--muted);margin:0;border-top:1px solid var(--line);padding-top:8px}
+.vact{margin-top:2px}
+#sVerdict .verdict{max-width:none}
 
 /* VOICE: mic sits in the corner of each text box; the line below shows status and the live (interim) transcript. */
 .field{position:relative}
@@ -165,7 +216,7 @@ details.ledger > summary{display:none}
 .summary h2{font:400 clamp(26px,3.6vw,36px)/1.15 var(--display);margin:0;letter-spacing:-.015em}
 .landed{font:400 22px/1.45 var(--display);margin:0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 .scorecard{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
-.sc-row{display:grid;grid-template-columns:150px 70px minmax(0,1fr);gap:12px;align-items:baseline;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.sc-row{display:grid;grid-template-columns:210px 70px minmax(0,1fr);gap:12px;align-items:baseline;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
 .sc-row:first-of-type{border-top:0;padding-top:0}
 .sc-row b small{display:block;font:500 11px/1.3 var(--mono);color:var(--muted);font-weight:500}
 .sc-row .pips{font:500 13px var(--mono);letter-spacing:.1em;color:var(--accent);font-variant-numeric:tabular-nums}
@@ -181,7 +232,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
   .start{grid-template-columns:minmax(0,1fr);gap:28px}
   .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .session{grid-template-columns:minmax(0,1fr)}
-  .ledger{position:static;order:-1}
+  .ledger{position:static;order:-1;max-height:none;overflow:visible}
   details.ledger > summary{display:flex;justify-content:space-between;cursor:pointer;font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);list-style:none}
   details.ledger[open] > summary{margin-bottom:14px}
   .sgrid{grid-template-columns:minmax(0,1fr)}
@@ -215,7 +266,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
   <section id="startView" class="start">
     <div>
       <h1>State one idea. Examine it until it is <em>clear, consistent, and defensible.</em></h1>
-      <p class="lede">Thinking Sharpener works the way Socrates did: it asks, it never answers. One question at a time, it tests your claim against six standards from the history of philosophy and scores how well your thinking holds up.</p>
+      <p class="lede">Thinking Sharpener works the way Socrates did: it asks, it does not answer. One question at a time, it tests your claim on seven standards drawn from philosophy, science, ethics and decision-making, and scores how well your thinking holds up. When more questions would add little, it stops and gives a verdict on how sound your reasoning is.</p>
       <label class="eyebrow" for="claimIn">Your idea, claim, or argument</label>
       <textarea id="claimIn" placeholder="e.g. Remote-first teams ship faster than co-located teams."></textarea>
       <div class="modes" id="modes" role="group" aria-label="Session mode"></div>
@@ -229,9 +280,9 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <span class="eyebrow">Try an example</span>
       <div class="examples" id="examples"></div>
       <div class="method">
-        <span class="eyebrow">The six tests your thinking is scored on</span>
+        <span class="eyebrow">The seven tests your thinking is scored on</span>
         <ul class="lenslist" id="lensList"></ul>
-        <p class="note" id="privacy" hidden style="margin-top:18px">Sessions are sent to the model provider configured by this site. Avoid entering private personal details.</p>
+        <p class="note" id="privacy" hidden style="margin-top:18px">Sessions are processed by Google Gemini on its free tier. Google may use inputs to improve its products and human reviewers may read them, so don’t enter private details. For users 18+.</p>
         <p class="note" id="voiceNote" hidden style="margin-top:18px">Voice dictation uses your browser’s built-in speech service, which sends your audio to the browser maker (Google for Chrome, Microsoft for Edge, Apple for Safari) to be transcribed.</p>
         <p class="epigraph">“The unexamined life is not worth living.” Socrates, in Plato’s <i>Apology</i>, 38a</p>
       </div>
@@ -253,6 +304,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
           <button class="btn primary" id="sendBtn">Send</button>
           <button class="chip" id="stuckBtn">I'm stuck: show two paths</button>
           <button class="chip" id="restateBtn">Restate my claim</button>
+          <button class="chip" id="verdictBtn" title="Stop questioning and judge how sound the reasoning is so far">Give me a verdict</button>
           <span class="spacer"></span>
           <button class="chip" id="stopBtn" hidden>Stop</button>
           <button class="btn" id="wrapBtn">Wrap up and score</button>
@@ -267,9 +319,21 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
           <p class="claimNow"><mark id="claimNow"></mark></p>
         </div>
         <div>
-          <div class="scoreHead"><span class="eyebrow" style="margin:0">Thinking score</span><strong id="total">–<small>/30</small></strong></div>
+          <div class="scoreHead"><span class="eyebrow" style="margin:0">Thinking score</span><strong id="total">–<small>/35</small></strong></div>
           <div class="band" id="band">Not yet examined</div>
+          <div class="ctype"><span id="ctypeTxt">Claim type: –</span><select id="ctypeSel" aria-label="Change the claim type"></select></div>
           <div class="meters" id="meters"></div>
+        </div>
+        <div class="pv" id="pv">
+          <div class="pvHead"><span class="eyebrow" style="margin:0">Value of pushing further</span><span class="lvl" id="pvLvl">–</span></div>
+          <div class="pvbar" aria-hidden="true"><span id="pvFill"></span></div>
+          <ul class="why" id="pvWhy"></ul>
+          <details class="pvMore"><summary>How this is worked out</summary><div id="pvDetail"></div></details>
+        </div>
+        <div>
+          <span class="eyebrow" id="chHead">Challenges</span>
+          <ul class="chal" id="chOpen"></ul>
+          <details class="chDone" id="chDoneWrap" hidden><summary id="chDoneSum"></summary><ul class="chal" id="chDone"></ul></details>
         </div>
         <div>
           <span class="eyebrow">Versions of your claim</span>
@@ -290,6 +354,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <h2>Where it landed</h2>
     </div>
     <p class="landed" id="sLanded"></p>
+    <div id="sVerdict"></div>
     <div class="scorecard">
       <div class="scoreHead"><span class="eyebrow" style="margin:0">Thinking score</span><strong id="sTotal"></strong></div>
       <div class="band" id="sBand"></div>
@@ -300,6 +365,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="sec"><h3>What is strongest now</h3><p id="sStrong"></p></div>
       <div class="sec"><h3>Assumptions still carrying it</h3><ul id="sAssume"></ul></div>
       <div class="sec"><h3>What still needs pressure</h3><ul id="sPressure"></ul></div>
+      <div class="sec wide"><h3>Challenges examined</h3><ul id="sChal"></ul></div>
       <div class="sec wide"><h3>Questions to take with you</h3><ul id="sQs"></ul></div>
     </div>
     <div class="row">
@@ -319,12 +385,16 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 
 <script>
 (() => {
+/* OPTIMIZER:BEGIN
+   Everything between OPTIMIZER:BEGIN and OPTIMIZER:END is plain data and pure, deterministic functions:
+   no DOM, no network, no clock. tests/optimizer.test.mjs loads this block in a Node vm and tests it. */
+
 /* =====================================================================
    THINKING SHARPENER CONFIG: edit this block to tune the tool.
    ===================================================================== */
 const CONFIG = {
-  // Optional server route that holds an API key. Left "" for static hosting
-  // (GitHub Pages): each visitor uses their own Anthropic API key instead.
+  // Optional server route that holds an API key (see worker/ and docs/DEPLOY.md). Left "" for static
+  // hosting (GitHub Pages): each visitor uses their own Anthropic API key instead.
   proxyUrl: "",
   models: { deep: "claude-sonnet-5-5", fast: "claude-haiku-5-5" },
   // Thinking counts toward max_tokens, so leave headroom for the JSON reply.
@@ -338,30 +408,157 @@ const CONFIG = {
   dictationSilenceStopSec: 120, // stop if nothing is heard for this long
   // Optional server route for speech-to-text where the Web Speech API is missing (e.g. Firefox).
   // TODO: not built yet. See the recorder-provider TODO in the voice section below.
-  transcribeUrl: ""
+  transcribeUrl: "",
+  // Pushback optimizer: after each answer, is one more question worth more than a verdict?
+  // net = EG x momentum - cost. Formula, rationale and a simulation: docs/DESIGN.md §12.
+  optimizer: {
+    target: 4,             // a dimension at 4/5 is "done"; headroom = (target - score) / 5
+    priorityWeight: 1.0,   // weight of the claim type's lead dimensions
+    otherWeight: 0.5,      // weight of every other dimension
+    modeWeights: {         // extra multipliers by mode
+      Clarify: {clarity:1.5, logic:1.2}, Strengthen: {logic:1.3, evidence:1.3, assumptions:1.2},
+      Test: {testability:1.5, otherside:1.5}, Explore: {consequences:1.4, assumptions:1.3},
+      Decide: {consequences:1.5, testability:1.2}
+    },
+    pBase: 0.6,            // chance one more push on a dimension raises its score
+    stallDecay: 0.55,      // p x 0.55^stalls (pushes on that dimension that changed nothing)
+    pClosed: 0.1,          // cap on p once every challenge on the dimension is settled
+    openBoost: 1.3,        // x p while the dimension has an open challenge
+    unexaminedBoost: 1.4,  // x p while a priority dimension is still 0 (never examined)
+    pMax: 0.95,
+    momentumWindow: 2,     // answers to look back for realized gain
+    momentumFloor: 0.4,    // multiplier when the last 2 answers moved no score at all
+    momentumPerPoint: 0.3, // + per score point moved (sum of |change| over the 7 dimensions)
+    momentumCeil: 1.25,
+    baseCost: 0.15,        // cost of any extra question: the person's time and patience
+    costShrink: 0.3,       // x (1 - recent / usual answer length) when answers shrink
+    costStuck: 0.12,       // per "I'm stuck" press in the last 3 turns
+    costShort: 0.08,       // per very short answer in the last 2 turns
+    shortChars: 25,        // "very short" = fewer characters than this
+    costPerExtraTurn: 0.06,// per answer beyond wrapUpNudgeAfter
+    readyPenalty: 0.1,     // subtracted when the model flags ready_for_verdict (advisory input only)
+    threshold: 0.2,        // net below this is "low value"
+    lowStreakToStop: 2,    // consecutive low evaluations before a verdict
+    highAt: 0.6,           // net at or above this reads "High"
+    minAnswers: 3,         // never a verdict before this many answers, unless the person asks
+    hardCap: 14,           // always a verdict at this many answers
+    graceAnswers: 2,       // after "Push further anyway": answers before the optimizer may stop again
+    maxPushes: 2,          // a challenge gets its question plus one follow-up, then auto-parks
+    maxReopen: 1,          // a settled challenge can be reopened on new information at most once
+    sameChallenge: 0.6,    // word overlap at which a "new" challenge is a settled one re-raised
+    maxMovesInPrompt: 16   // moves listed in each turn prompt (of 42)
+  }
 };
 
-// The six tests. Each is scored 0-5 every turn (0 = not yet examined).
-const LENSES = [
-  {key:"definition", name:"Definition", who:"Socrates",
-   test:"Are the key terms defined so that real cases fit and counterexamples are excluded?",
-   source:"Socrates asking Euthyphro “What is piety?” and refusing a list of examples in place of a definition."},
-  {key:"consistency", name:"Consistency", who:"Aristotle",
-   test:"Does the claim avoid contradicting itself or the person’s other stated beliefs, and do conclusions follow from premises?",
-   source:"Aristotle’s principle of non-contradiction (Metaphysics IV) and the syllogism."},
-  {key:"evidence", name:"Evidence", who:"Hume",
-   test:"Is the person’s confidence proportioned to the reasons and evidence they actually gave?",
-   source:"Hume: “A wise man proportions his belief to the evidence.”"},
-  {key:"falsifiability", name:"Falsifiability", who:"Popper",
-   test:"Has the person said what observation or outcome would show the claim is wrong?",
-   source:"Popper: a claim that no conceivable event could refute is not testable."},
-  {key:"otherside", name:"The other side", who:"Mill",
-   test:"Can the person state the strongest opposing view fairly, in a form its holders would accept?",
-   source:"Mill: “He who knows only his own side of the case knows little of that.”"},
-  {key:"humility", name:"Self-knowledge", who:"Socrates & Confucius",
-   test:"Does the person separate what they know from what they assume, and hold the claim with calibrated confidence?",
-   source:"Socratic wisdom of knowing what one does not know; Confucius, Analects 2.17."}
+// The seven tests. Each is scored 0-5 every turn (0 = not yet examined); 35 in total.
+// trad: traditions shown in the UI; test: what the model scores; a3: what "3 = adequate" means.
+const DIMENSIONS = [
+  {key:"clarity", name:"Clarity", trad:["Socrates","Confucius","Peirce & James","Toulmin"],
+   draws:"Socrates (ti esti); Confucius (rectification of names); Paul-Elder; Peirce/James (pragmatic maxim); Toulmin (qualifier)",
+   test:"Are the key terms, scope and strength pinned down so someone else could tell what would count for or against the claim?",
+   short:"Are your terms, scope and strength pinned down so others could tell what counts for or against it?",
+   a3:"main terms sort most cases; scope stated"},
+  {key:"logic", name:"Reasoning", trad:["Aristotle","Toulmin","Nyāya","Minto","Hume"],
+   draws:"Aristotle (non-contradiction); Toulmin (warrant); Nyāya (rule plus example); Minto (pyramid); fallacy tradition; Hume (is/ought)",
+   test:"Do the stated reasons lead to the claim through an explicit link, free of contradiction and fallacy?",
+   short:"Do your reasons lead to the claim through an explicit link, free of contradiction and fallacy?",
+   a3:"relevant reasons; link plausible but partly implicit; no live contradiction"},
+  {key:"evidence", name:"Evidence & calibration", trad:["Hume","Kahneman & Tversky","Tetlock","Bradford Hill","Sagan"],
+   draws:"Hume (proportion belief to evidence); Kahneman & Tversky (base rates); Tetlock (calibration); Bradford Hill; Sagan; Hitchens (burden of proof)",
+   test:"Is confidence proportioned to evidence of suitable quality, anchored on base rates where they apply?",
+   short:"Is your confidence proportioned to the evidence, anchored on base rates where they apply?",
+   a3:"some relevant evidence, quality acknowledged; confidence moderated"},
+  {key:"testability", name:"Testability", trad:["Popper","Peirce","Platt","CFAR crux","Rawls"],
+   draws:"Popper (falsifiability); Peirce/James; Platt (strong inference); CFAR (crux); Rawls & Goodman (reflective equilibrium); Howard (value of information)",
+   test:"Has the person said what observation, outcome or (for value claims) case would change their mind?",
+   short:"Have you said what observation, outcome or case would change your mind?",
+   a3:"names at least one disconfirming observation or case"},
+  {key:"otherside", name:"The other side", trad:["Mill","Rapoport & Dennett","Caplan","Hegel","Nāgārjuna"],
+   draws:"Mill (On Liberty); Rapoport/Dennett rules; Caplan (ideological Turing test); Lord, Lepper & Preston; Toulmin (rebuttal); dialectic; catuṣkoṭi",
+   test:"Can they state the strongest opposing view so its holders would accept it, and say why the claim stands or how it changes?",
+   short:"Can you state the strongest opposing view so its holders would accept it, and answer it?",
+   a3:"fair version of a main objection, with a response"},
+  {key:"assumptions", name:"Assumptions", trad:["Confucius","Argyris","Chesterton","Kahneman","Stanovich"],
+   draws:"Socrates & Confucius (Analects 2.17); Argyris (ladder of inference); Chesterton (fence); Kahneman, Lovallo & Sibony; Baron/Stanovich (myside bias)",
+   test:"Have they surfaced the load-bearing assumptions, including their own stake, and separated knowing from assuming?",
+   short:"Have you surfaced the load-bearing assumptions, including your own stake?",
+   a3:"main assumptions named; known vs. assumed separated"},
+  {key:"consequences", name:"Consequences", trad:["Bentham & Mill","Kant","Rawls & Scanlon","Aristotle","Klein","Bezos"],
+   draws:"Bentham/Mill (utility); Kant; Rawls/Scanlon; Aristotle (virtue); Gilligan/Noddings (care); Marks; Klein (pre-mortem); Munger (inversion); Bezos (reversibility)",
+   test:"Have they traced what follows, for whom, beyond the first step, in the worst case, and against alternatives?",
+   short:"Have you traced what follows, for whom, beyond step one, in the worst case, and against alternatives?",
+   a3:"direct effects on those affected, including a downside"}
 ];
+
+// The 7 claim types. The model classifies the claim on turn 1; the type picks lead dimensions and moves.
+const CLAIM_TYPES = [
+  {key:"empirical", name:"Factual", dims:["evidence","clarity","testability"],
+   moves:["define_terms","qualify_scope","evidence_source","base_rate","calibrate","multiple_hypotheses","falsify","steelman"]},
+  {key:"causal", name:"Causal", dims:["evidence","testability","logic"],
+   moves:["explain_mechanism","confounder","multiple_hypotheses","falsify","base_rate","consider_opposite","crux","ladder_of_inference"]},
+  {key:"predictive", name:"Prediction", dims:["evidence","testability","otherside"],
+   moves:["base_rate","calibrate","premortem","crux","consider_opposite","value_of_information","falsify","qualify_scope"]},
+  {key:"normative", name:"Ethical", dims:["clarity","otherside","consequences","logic"],
+   moves:["define_terms","is_ought","utilitarian","universalize","humanity_rights","veil","reasonable_rejection","virtue","care","reflective_equilibrium","steelman","chesterton_fence"]},
+  {key:"decision", name:"Decision", dims:["consequences","assumptions","evidence"],
+   moves:["pyramid","opportunity_cost","reversibility","premortem","inversion","value_of_information","regret_min","stake_check","base_rate","second_order"]},
+  {key:"conceptual", name:"Conceptual", dims:["clarity","logic","otherside"],
+   moves:["define_terms","boundary_case","pragmatic_difference","catuskoti","motte_bailey","reflective_equilibrium","synthesis","steelman"]},
+  {key:"personal", name:"Personal", dims:["assumptions","evidence","clarity"],
+   moves:["ladder_of_inference","know_vs_assume","multiple_hypotheses","calibrate","catuskoti","qualify_scope","care","regret_min"]}
+];
+
+// The 42-move library: [id, name, shown as "after …", source, question template, feeds, claim types ("all" = every type)].
+const MOVES = [
+  ["define_terms","Define the term","Socrates & Confucius","Socrates (Euthyphro); Confucius, rectification of names","What exactly would have to be true of something for you to call it “{term}”?","clarity","all"],
+  ["boundary_case","Boundary case","Socrates","Socratic counterexample; Paul-Elder precision","Can you think of a case that fits your definition but that you would not call “{term}”?","clarity logic","conceptual normative empirical"],
+  ["qualify_scope","Qualify the scope","Stephen Toulmin","Toulmin (qualifier)","Does this hold always, usually, or only in some cases?","clarity evidence","empirical causal predictive normative conceptual personal"],
+  ["pragmatic_difference","What difference would it make?","Peirce & James","Peirce (pragmatic maxim); James (Pragmatism)","If your claim were true rather than false, what would be different that someone could notice?","clarity testability","conceptual normative empirical personal"],
+  ["explain_mechanism","Explain how it works","Rozenblit & Keil","Rozenblit & Keil (illusion of explanatory depth); Fernbach et al. 2013","Can you walk through, step by step, how {X} leads to {Y}?","clarity logic evidence","causal empirical normative decision predictive"],
+  ["motte_bailey","Which version?","Nicholas Shackel","Shackel (motte-and-bailey, 2005)","Are you defending “{bold}”, or the more modest “{modest}”?","clarity logic","empirical causal normative conceptual predictive"],
+  ["pyramid","Answer first","Barbara Minto","Minto (pyramid principle, MECE)","What are the two or three main reasons that, together, carry your conclusion?","logic clarity","decision normative causal empirical"],
+  ["warrant","State the warrant","Stephen Toulmin","Toulmin (warrant, backing)","What general rule takes you from “{reason}” to “{claim}”?","logic assumptions","empirical causal predictive normative decision conceptual"],
+  ["nyaya_example","Rule and example","Nyāya logic","Nyāya five-membered inference (udāharaṇa, upanaya)","What is a clear case where that rule holds, and is yours alike in the way that matters?","logic evidence","empirical causal normative decision"],
+  ["elenchus","Elenchus","Socrates","Socrates; Aristotle (non-contradiction)","Earlier you said “{A}”; now you say “{B}”. Which one do you keep?","logic","all"],
+  ["is_ought","Is or ought?","David Hume","Hume (is/ought gap)","Which part of your claim is about how things are, and which part is about how they should be?","clarity logic","normative decision"],
+  ["evidence_source","How do you know?","Hume & Sagan","Hume; Paul-Elder (accuracy); Sagan (independent confirmation)","What have you seen, read or measured that makes you think {premise}?","evidence","empirical causal predictive decision personal"],
+  ["base_rate","Outside view","Kahneman & Tversky","Kahneman & Tversky (base rates); Lovallo, Flyvbjerg (reference class); Tetlock","Across cases like this one in general, how often does {outcome} happen?","evidence","predictive decision empirical causal"],
+  ["calibrate","Put a number on it","Philip Tetlock","Tetlock (superforecasting); Hume","How confident are you, as a rough percentage, that {claim}?","evidence assumptions","predictive empirical causal decision personal"],
+  ["confounder","Third cause","Bradford Hill","Bradford Hill (1965); causal inference","What else could be causing both {X} and {Y}?","evidence otherside","causal"],
+  ["multiple_hypotheses","Rival explanations","Chamberlin & Platt","Chamberlin (multiple working hypotheses); Platt (strong inference)","What other explanations would fit the same facts?","evidence otherside testability","causal empirical personal"],
+  ["falsify","Falsification","Karl Popper","Popper","What would you expect to see if you were wrong?","testability","empirical causal predictive personal"],
+  ["crux","Find the crux","CFAR","CFAR (crux, Sabien 2017)","What single fact, if it turned out differently, would most change your mind?","testability assumptions","empirical causal predictive normative decision"],
+  ["reflective_equilibrium","Principle vs. case","Rawls & Goodman","Rawls & Goodman (reflective equilibrium)","Is there a case where your principle gives an answer you would reject?","testability logic","normative conceptual"],
+  ["steelman","Steelman","J. S. Mill","Mill (On Liberty); Rapoport/Dennett rules; Caplan (ideological Turing test)","How would a thoughtful person who disagrees put their case, in words they would sign?","otherside","empirical causal predictive normative decision conceptual"],
+  ["consider_opposite","Consider the opposite","Lord, Lepper & Preston","Lord, Lepper & Preston (1984)","Suppose the opposite turned out to be true. What would most likely explain that?","otherside evidence","empirical causal predictive personal"],
+  ["rebuttal_conditions","Rebuttal conditions","Stephen Toulmin","Toulmin (rebuttal)","Under what conditions would your claim not hold?","otherside clarity","empirical causal predictive normative decision"],
+  ["catuskoti","Four corners","Nāgārjuna","Early Buddhist logic; Nāgārjuna (catuṣkoṭi)","Could it be true in one sense and false in another, or is the either/or itself the wrong frame?","otherside clarity","conceptual normative personal"],
+  ["synthesis","Synthesis","Hegel & Fichte","Dialectic (Hegel's sublation; triad label from Fichte)","Is there a version of your claim that keeps what is right in that objection?","otherside clarity","normative decision conceptual"],
+  ["know_vs_assume","Know vs. assume","Confucius","Confucius (Analects 2.17); Socratic ignorance","Which part of this do you know first-hand, and which part are you assuming?","assumptions","all"],
+  ["ladder_of_inference","Ladder of inference","Chris Argyris","Argyris; Senge (Fifth Discipline Fieldbook)","What did you actually observe, and what meaning did you add to it?","assumptions evidence","personal empirical causal"],
+  ["chesterton_fence","Chesterton's fence","G. K. Chesterton","Chesterton (The Thing, 1929)","Why do you think the current arrangement exists; what problem was it solving?","assumptions otherside","normative decision"],
+  ["stake_check","Check your stake","Kahneman, Lovallo & Sibony","Kahneman, Lovallo & Sibony (2011); Baron (myside bias)","What do you personally gain or lose if this turns out to be true?","assumptions","decision normative personal predictive"],
+  ["second_order","And then what?","Howard Marks","Marks (second-level thinking); Paul-Elder (implications)","Once people respond to that, what happens next?","consequences","decision normative predictive causal"],
+  ["premortem","Pre-mortem","Gary Klein","Klein (2007); Mitchell, Russo & Pennington (1989)","Imagine it is a year from now and this has failed. What is the most likely story of why?","consequences otherside","decision predictive"],
+  ["inversion","Inversion","Jacobi & Munger","Jacobi; Munger (1986)","If you wanted this to fail, what would you do?","consequences assumptions","decision normative predictive"],
+  ["reversibility","One-way or two-way door","Jeff Bezos","Bezos (2015 shareholder letter)","If this turns out to be wrong, how easily could you undo it?","consequences","decision"],
+  ["opportunity_cost","Opportunity cost","Frédéric Bastiat","Economics (opportunity cost; Bastiat, 'what is not seen')","What is the best alternative you give up by choosing this?","consequences otherside","decision normative"],
+  ["regret_min","Regret test","Jeff Bezos","Bezos (regret minimization)","Looking back from much later in life, which choice would you regret more?","consequences assumptions","decision personal"],
+  ["value_of_information","Value of information","Ronald Howard","Howard (information value theory, 1966)","What could you find out before deciding that would actually change your choice?","testability consequences","decision predictive"],
+  ["utilitarian","Greatest good","Bentham & Mill","Bentham; Mill (utilitarianism)","Who is affected, and across all of them, does this do more good than harm?","consequences","normative decision"],
+  ["universalize","Universalize","Immanuel Kant","Kant (formula of universal law)","What if everyone in your situation acted this way; would it still work?","logic consequences","normative decision"],
+  ["humanity_rights","Means or end?","Immanuel Kant","Kant (formula of humanity); rights-based ethics","Does this use anyone merely as a means, or override a right they hold, without their consent?","consequences otherside","normative decision"],
+  ["veil","Veil of ignorance","John Rawls","Rawls (original position)","If you did not know which person in this situation you would be, would you still choose this rule?","otherside consequences","normative"],
+  ["reasonable_rejection","Could they reasonably reject it?","T. M. Scanlon","Scanlon (contractualism)","Who bears the heaviest burden here, and could they reasonably reject this principle?","otherside consequences","normative"],
+  ["virtue","Character","Aristotle","Aristotle (virtue ethics)","What would doing this express about the character of the person who does it?","consequences assumptions","normative decision personal"],
+  ["care","Relationships and care","Gilligan & Noddings","Gilligan; Noddings (ethics of care)","Which relationships does this touch, and what does each person in them need?","consequences otherside","normative decision personal"]
+].map(([id,name,by,source,template,feeds,types]) => ({id, name, by, source, template, feeds:feeds.split(" "),
+  types: types==="all" ? CLAIM_TYPES.map(c=>c.key) : types.split(" ")}));
+// Always offered, whatever the claim type (filtered by type like any other move).
+const GENERAL_MOVES = ["define_terms","elenchus","know_vs_assume","steelman","rebuttal_conditions","crux"];
+// Ethical claims: Consequences stays at 3 or below until moves from two different families have been answered.
+const ETHICS_FAMILY = {utilitarian:"outcomes", universalize:"duty and rights", humanity_rights:"duty and rights",
+  veil:"fairness (contract)", reasonable_rejection:"fairness (contract)", virtue:"character and care", care:"character and care"};
 
 // The Socratic arc the conversation moves through.
 const STAGES = [
@@ -372,12 +569,18 @@ const STAGES = [
   {key:"reformulation", label:"Rebuild", hint:"state a sharper claim that survives the tests"}
 ];
 
+// lead: dimensions the mode emphasises; moves: its typical moves (added to the claim type's).
 const MODES = {
-  Clarify:   {blurb:"Make it precise", goal:"Make the claim precise. Spend most questions on Definition and scope."},
-  Strengthen:{blurb:"Find its best case", goal:"Help the person build the strongest version of their own claim: their best reasons, the weakest link, what would make it more defensible. Lean on Evidence and Consistency."},
-  Test:      {blurb:"Pressure-test it", goal:"Pressure-test the claim. Lean on Falsifiability, The other side, and Socratic counterexamples."},
-  Explore:   {blurb:"Widen the view", goal:"Widen the thinking: implications, second-order effects, alternative framings. Use Descartes' method of dividing a problem into parts."},
-  Decide:    {blurb:"Reach a call", goal:"Help the person reach a decision: options, criteria, trade-offs, reversibility, what new information would change their mind. Aristotle's practical wisdom (phronesis) applies."}
+  Clarify:   {blurb:"Make it precise", lead:["clarity","logic"], moves:["define_terms","boundary_case","qualify_scope","motte_bailey","pragmatic_difference"],
+              goal:"Make the claim precise. Spend most questions on Clarity and Reasoning: terms, scope, strength."},
+  Strengthen:{blurb:"Find its best case", lead:["logic","evidence","assumptions"], moves:["pyramid","warrant","nyaya_example","evidence_source","know_vs_assume"],
+              goal:"Help the person build the strongest version of their own claim: their best reasons, the weakest link, what would make it more defensible."},
+  Test:      {blurb:"Pressure-test it", lead:["testability","otherside"], moves:["falsify","crux","steelman","consider_opposite","confounder"],
+              goal:"Pressure-test the claim. Lean on Testability and The other side."},
+  Explore:   {blurb:"Widen the view", lead:["consequences","assumptions"], moves:["second_order","inversion","catuskoti","synthesis","chesterton_fence"],
+              goal:"Widen the thinking: implications, second-order effects, alternative framings, hidden assumptions."},
+  Decide:    {blurb:"Reach a call", lead:["consequences","testability"], moves:["reversibility","opportunity_cost","premortem","value_of_information","regret_min"],
+              goal:"Help the person reach their own decision: options, criteria, trade-offs, reversibility, and what new information would change their mind."}
 };
 
 const EXAMPLES = [
@@ -387,20 +590,278 @@ const EXAMPLES = [
   {mode:"Strengthen", text:"Teams that write six-page memos make better decisions than teams that use slide decks."}
 ];
 
-const BANDS = [
-  [0,"Not yet examined"],[1,"Opinion"],[10,"Argument"],[17,"Examined claim"],[24,"Defensible position"]
-];
-/* ===================================================================== */
+const BANDS = [[0,"Not yet examined"],[1,"Opinion"],[12,"Argument"],[20,"Examined claim"],[28,"Defensible position"]];
+const MAX_SCORE = 35;
+
+// Verdict on the soundness of the reasoning as argued.
+const SOUNDNESS = {
+  sound:{label:"Sound"}, sound_with_caveats:{label:"Sound, with caveats"},
+  not_yet_sound:{label:"Not yet sound"}, unsound:{label:"Unsound"}
+};
+// Challenge statuses. "open" is live; the rest are settled.
+const SETTLED = ["answered","narrowed","conceded","parked"];
+const STATUS_ALIAS = {qualified:"narrowed", narrow:"narrowed", crux_named:"answered", values_divergence:"answered",
+  resolved:"answered", closed:"answered", settled:"answered", concede:"conceded", park:"parked"};
+
+/* ---------- pure helpers ---------- */
+const DIM_KEYS = DIMENSIONS.map(d=>d.key);
+const DIM = Object.fromEntries(DIMENSIONS.map(d=>[d.key,d]));
+const CT = Object.fromEntries(CLAIM_TYPES.map(c=>[c.key,c]));
+const MOVE = Object.fromEntries(MOVES.map(m=>[m.id,m]));
+const num = v => Number(v)||0;
+const clamp05 = v => Math.max(0, Math.min(5, Math.round(num(v))));
+const r2 = v => Math.round(v*100)/100;
+const optCfg = over => Object.assign({}, CONFIG.optimizer, over||{});
+const slug = s => String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,32);
+const plural = (n, w) => `${n} ${w}${n===1?"":"s"}`;
+const nameList = keys => { const a=keys.map(k=>DIM[k].name); return a.length<2 ? a.join("") : a.slice(0,-1).join(", ")+" and "+a[a.length-1]; };
+function median(a){ if(!a.length) return 0; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+function overlap(a, b){ // Jaccard similarity of the content words
+  const W = s => new Set(String(s||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]);
+  const A=W(a), B=W(b); if (!A.size || !B.size) return 0;
+  let i=0; A.forEach(w=>{ if (B.has(w)) i++; }); return i/(A.size+B.size-i);
+}
+const totalOf = s => DIM_KEYS.reduce((a,k)=>a+num(s&&s[k]),0);
+const answersOf = state => (state.turns||[]).filter(t=>t.role==="user");
+function histAt(h, n){ for (let i=h.length-1; i>=0; i--) if (h[i].n===n) return h[i]; return null; }
+
+// A first guess from signal words, so turn 1 already gets fitting moves; the model's classification replaces it.
+function guessClaimType(text){
+  const t = " "+String(text||"").toLowerCase()+" ";
+  if (/\b(i|we)\s+(should|ought to|must|need to|have to)\b|\bshould (i|we)\b|\bwhether (to|i|we)\b/.test(t)) return "decision";
+  if (/^\s*(i am|i'm|i can't|i cannot|i always|i never)\b|\bi'm (just|not)\b/.test(t)) return "personal";
+  if (/\b(will|going to|by 20\d\d)\b/.test(t)) return "predictive";
+  if (/\b(causes?|caused|leads? to|making|makes|make|because|results? in|drives?)\b/.test(t)) return "causal";
+  if (/\b(fair\w*|unfair\w*|should|ought|right|wrong|moral\w*|just|unjust|deserves?)\b/.test(t)) return "normative";
+  if (/\bis (really|just|not really)\b|\btrue \w+ (means|is)\b/.test(t)) return "conceptual";
+  return "empirical";
+}
+function priorityDims(state){ const c=CT[state.claimType]; return c ? c.dims : ((MODES[state.mode]||{}).lead || []); }
+// The moves offered this turn: the claim type's priority moves, the mode's moves, then the general moves.
+function movesFor(claimType, mode, cap){
+  const c = CT[claimType], m = MODES[mode] || {moves:[]};
+  const ids = [...(c ? c.moves : []), ...m.moves, ...GENERAL_MOVES];
+  const out = [];
+  ids.forEach(id=>{ const mv=MOVE[id]; if (!mv || out.includes(mv)) return;
+    if (c && !c.moves.includes(id) && !mv.types.includes(c.key)) return; out.push(mv); });
+  return out.slice(0, cap || CONFIG.optimizer.maxMovesInPrompt);
+}
+// Pushes on dimension k that changed nothing: a history entry that pushed k, compared with the entry after the answer.
+function stallsOn(h, k){
+  let s=0;
+  h.forEach((e,i)=>{ if (e.dim!==k) return; const nx=h.slice(i+1).find(x=>x.n===e.n+1); if (nx && num(nx.s[k])===num(e.s[k])) s++; });
+  return s;
+}
+// Ethical framework families the person has actually answered a question from.
+function ethicsFamilies(turns){
+  const f = new Set(); turns = turns||[];
+  turns.forEach((t,i)=>{ if (t.role!=="bot" || !t.data || t.data.held) return;
+    const fam = ETHICS_FAMILY[t.data.move]; if (fam && turns.slice(i+1).some(u=>u.role==="user")) f.add(fam); });
+  return [...f];
+}
+// Client-side score rules: clamp 0-5, no double jeopardy, and the ethical-claim cap on Consequences.
+function clampScores(prev, next, ctx){
+  prev = prev||{}; ctx = ctx||{};
+  const out = Object.assign({}, prev), notes = [];
+  if (next && typeof next==="object") DIM_KEYS.forEach(k=>{ if (k in next) out[k]=clamp05(next[k]); });
+  DIM_KEYS.forEach(k=>{
+    if (!(k in prev) || !(out[k] < prev[k])) return;
+    const mine = (ctx.challenges||[]).filter(c=>c.dim===k);
+    if (mine.length && mine.every(c=>c.status!=="open") && ctx.raisedDim!==k){
+      out[k]=prev[k]; notes.push(`${DIM[k].name} kept at ${prev[k]}: its challenges are settled`);
+    }
+  });
+  if (ctx.claimType==="normative" && (ctx.families||[]).length<2 && num(out.consequences)>3){
+    out.consequences=3; notes.push("Consequences held at 3 until two ethical frameworks are tested");
+  }
+  return {scores:out, notes};
+}
+// Apply the model's status changes, then auto-park any challenge that had its follow-up answered and is still open.
+function closeChallenges(list, updates, n, cfg){
+  cfg = optCfg(cfg);
+  (Array.isArray(updates) ? updates : []).forEach(u=>{
+    if (!u || typeof u!=="object") return;
+    let st = String(u.status||"").toLowerCase().trim(); st = STATUS_ALIAS[st] || st;
+    const c = list.find(x=>x.id===slug(u.id));
+    if (!c || c.status!=="open" || !SETTLED.includes(st)) return; // reopening goes through raiseChallenge + new_info
+    c.status=st; c.closedTurn=n;
+  });
+  list.forEach(c=>{ if (c.status==="open" && c.pushes>=cfg.maxPushes && c.lastPush<n){ c.status="parked"; c.auto=true; c.closedTurn=n; } });
+  return list;
+}
+// Record the challenge the new question raises. Refuses (ok:false) to re-raise a settled one without new information.
+function raiseChallenge(list, raised, n, newInfo, cfg, fallbackDim){
+  cfg = optCfg(cfg);
+  if (!raised || typeof raised!=="object") return {ok:true, id:null};
+  const text = String(raised.text||"").replace(/\s+/g," ").trim().slice(0,140);
+  const id = slug(raised.id || text); if (!id) return {ok:true, id:null};
+  const dim = DIM_KEYS.includes(raised.dim) ? raised.dim : (fallbackDim || null);
+  let c = list.find(x=>x.id===id);
+  if (!c && text) c = list.find(x=>x.status!=="open" && x.dim===dim && overlap(x.text, text)>=cfg.sameChallenge);
+  if (c){
+    if (c.status!=="open"){
+      if (!newInfo || num(c.reopened)>=cfg.maxReopen) return {ok:false, id:c.id, why: c.auto ? "pushed-max" : "settled"};
+      Object.assign(c, {status:"open", reopened:num(c.reopened)+1, pushes:1, lastPush:n, closedTurn:null, auto:false});
+      return {ok:true, id:c.id, reopened:true};
+    }
+    if (c.lastPush===n) return {ok:true, id:c.id};
+    if (c.pushes>=cfg.maxPushes) return {ok:false, id:c.id, why:"pushed-max"};
+    c.pushes++; c.lastPush=n; return {ok:true, id:c.id};
+  }
+  list.push({id, dim, text: text || id.replace(/-/g," "), status:"open", pushes:1, openedTurn:n, lastPush:n, closedTurn:null});
+  return {ok:true, id};
+}
+
+/* The pushback optimizer. Pure and deterministic: same state in, same answer out.
+   EG  = Σ_dims w(dim | claim type, mode) × headroom(dim) × p_improve(dim)
+   net = EG × momentum − cost   (− readyPenalty if the model flagged ready_for_verdict)
+   ctx: {askedVerdict, modelReady, lowStreak (defaults to state.opt.lowStreak), evaluate (false = read-only), cfg} */
+function pushbackValue(state, ctx){
+  ctx = ctx||{}; const cfg = optCfg(ctx.cfg);
+  const scores = state.scores||{}, hist = state.history||[], chs = state.challenges||[], opt = state.opt||{};
+  const answers = answersOf(state), n = answers.length;
+  const prio = priorityDims(state);
+  const ctName = CT[state.claimType] ? CT[state.claimType].name : state.mode+"-mode";
+  const boost = (cfg.modeWeights||{})[state.mode] || {};
+
+  // 1. Expected gain from one more push, dimension by dimension.
+  const per = {}; let eg = 0;
+  DIM_KEYS.forEach(k=>{
+    const s = num(scores[k]), isP = prio.includes(k);
+    const w = (isP ? cfg.priorityWeight : cfg.otherWeight) * (boost[k]||1);
+    const headroom = Math.max(0, cfg.target - s)/5;
+    const stalls = stallsOn(hist, k);
+    const mine = chs.filter(c=>c.dim===k), open = mine.filter(c=>c.status==="open").length;
+    const settled = mine.length>0 && !open;
+    let p = cfg.pBase * Math.pow(cfg.stallDecay, stalls);
+    if (settled) p = Math.min(p, cfg.pClosed);
+    if (open) p *= cfg.openBoost;
+    if (isP && s===0) p *= cfg.unexaminedBoost;
+    p = Math.min(p, cfg.pMax);
+    const gain = w*headroom*p; eg += gain;
+    per[k] = {score:s, priority:isP, w:r2(w), headroom:r2(headroom), stalls, open, settled,
+      parked:mine.some(c=>c.status==="parked"), p:r2(p), gain:r2(gain)};
+  });
+
+  // 2. Momentum: what the last answers actually realized (sum of |score change| over all dimensions).
+  let momentum = 1, moved = null;
+  const now = histAt(hist, n), past = histAt(hist, n - cfg.momentumWindow);
+  if (n >= cfg.momentumWindow && now && past){
+    moved = DIM_KEYS.reduce((a,k)=>a+Math.abs(num(now.s[k])-num(past.s[k])),0);
+    momentum = Math.max(cfg.momentumFloor, Math.min(cfg.momentumCeil, cfg.momentumFloor + cfg.momentumPerPoint*moved));
+  }
+  const value = eg*momentum;
+
+  // 3. Cost: base + fatigue + length pressure.
+  const real = answers.filter(a=>!a.stuck && !a.kind);
+  let shrink = 0, usual = null, recent = null;
+  if (real.length >= 3){
+    usual = median(real.slice(0,-2).map(a=>a.text.length)); recent = median(real.slice(-2).map(a=>a.text.length));
+    if (usual>0 && recent<usual) shrink = cfg.costShrink*(1-recent/usual);
+  }
+  const stuck = answers.slice(-3).filter(a=>a.stuck).length;
+  const short = answers.slice(-2).filter(a=>!a.stuck && !a.kind && a.text.length<cfg.shortChars).length;
+  const fatigue = shrink + cfg.costStuck*stuck + cfg.costShort*short;
+  const after = cfg.lengthPressureAfter!=null ? cfg.lengthPressureAfter : CONFIG.wrapUpNudgeAfter;
+  const lengthCost = cfg.costPerExtraTurn*Math.max(0, n-after);
+  const cost = cfg.baseCost + fatigue + lengthCost;
+  const ready = !!ctx.modelReady;
+  const net = value - cost - (ready ? cfg.readyPenalty : 0);
+
+  // 4. Decision.
+  let lowStreak = num(ctx.lowStreak!=null ? ctx.lowStreak : opt.lowStreak);
+  const low = net < cfg.threshold;
+  if (ctx.evaluate!==false) lowStreak = low ? lowStreak+1 : 0;
+  const inGrace = n < num(opt.graceUntil);
+  const metKeys = prio.filter(k=>num(scores[k])>=cfg.target);
+  const prioMet = prio.length>0 && metKeys.length===prio.length;
+  const openN = chs.filter(c=>c.status==="open").length;
+  let decision = "continue", head = null;
+  if (ctx.askedVerdict){ decision="verdict"; head="You asked for a verdict."; }
+  else if (inGrace) head = "You chose to push further, so questioning continues for now.";
+  else if (n < cfg.minAnswers) head = `Too early for a verdict: ${n} of at least ${cfg.minAnswers} answers.`;
+  else if (n >= cfg.hardCap){ decision="verdict"; head=`Reached the ${cfg.hardCap}-answer limit.`; }
+  else if (prioMet && !openN){ decision="verdict"; head=`All ${prio.length} priority tests for a ${ctName} claim are at ${cfg.target}+ and no challenge is open.`; }
+  else if (low && lowStreak>=cfg.lowStreakToStop){ decision="verdict"; head=`Another question was worth less than its cost ${lowStreak} times in a row (net ${r2(net)} < ${cfg.threshold}).`; }
+
+  // 5. Reasons: short, data-based, most decisive first.
+  const sig = [];
+  if (moved!==null) sig.push(`Last ${cfg.momentumWindow} answers moved the scores by ${plural(moved,"point")} (total ${totalOf(past.s)} → ${totalOf(now.s)} of ${MAX_SCORE}).`);
+  DIM_KEYS.forEach(k=>{ const d=per[k];
+    if (d.stalls>=2 || (d.stalls>=1 && d.settled)) sig.push(`${DIM[k].name} pressed ${d.stalls===1?"once":d.stalls===2?"twice":d.stalls+" times"} with no change${d.parked?": parked":d.settled?": settled":""}.`); });
+  chs.filter(c=>c.auto && c.closedTurn===n).forEach(c=>sig.push(`“${c.text}” had its one follow-up: parked.`));
+  const unexamined = prio.filter(k=>num(scores[k])===0);
+  const gapKeys = DIM_KEYS.filter(k=>per[k].gain>0).sort((a,b)=>per[b].gain-per[a].gain);
+  const gap = gapKeys.length ? `Biggest opening: ${DIM[gapKeys[0]].name} at ${per[gapKeys[0]].score}/5${per[gapKeys[0]].open?", challenge open":""} (worth ${per[gapKeys[0]].gain}).` : null;
+  const unex = unexamined.length ? `${nameList(unexamined)} not yet examined (priority for a ${ctName} claim).` : null;
+  const met = prio.length ? `${metKeys.length} of ${prio.length} priority tests at ${cfg.target}+.` : null;
+  const openTxt = openN ? `${plural(openN,"challenge")} still open.` : null;
+  const fat = [];
+  if (shrink>=0.05) fat.push(`Answers are getting shorter: ${Math.round(recent)} characters lately vs your usual ${Math.round(usual)}.`);
+  if (stuck) fat.push(`“I'm stuck” pressed ${stuck === 1 ? "once" : stuck+" times"} in the last 3 turns.`);
+  if (short) fat.push(`${plural(short,"very short answer")} in the last 2 turns.`);
+  if (lengthCost) fat.push(`${n} answers in: each question past ${after} costs more.`);
+  if (ready) fat.push("The coach model also judged it ready for a verdict.");
+  const ordered = decision==="verdict" ? [head, ...sig, met, ...fat, openTxt] : [head, unex, gap, ...sig, ...fat, met, openTxt];
+  const reasons = ordered.filter(Boolean);
+
+  return {
+    value:r2(value), cost:r2(cost), net:r2(net), decision, reasons, lowStreak,
+    level: net>=cfg.highAt ? "High" : net>=cfg.threshold ? "Medium" : "Low",
+    components:{expectedGain:r2(eg), momentum:r2(momentum), moved, value:r2(value),
+      cost:{base:cfg.baseCost, fatigue:r2(fatigue), length:r2(lengthCost), total:r2(cost)},
+      readyPenalty: ready ? cfg.readyPenalty : 0, net:r2(net), threshold:cfg.threshold, lowStreak,
+      lowStreakToStop:cfg.lowStreakToStop, answers:n, minAnswers:cfg.minAnswers, hardCap:cfg.hardCap,
+      priority:prio, priorityMet:metKeys.length, open:openN, inGrace, perDim:per}
+  };
+}
+
+/* One coach turn folded into the state (mutates state; deterministic). d is the cleaned model reply:
+   {claim_type, move, challenge:{id,dim,text}|null, updates:[{id,status}], new_info, scores, ready_for_verdict}.
+   ctx: {n (answers so far), evaluate (run the optimizer), askedVerdict, cfg}.
+   If the optimizer says "verdict", the new question is held back and its challenge is not raised. */
+function reduceTurn(state, d, ctx){
+  ctx = ctx||{}; const cfg = optCfg(ctx.cfg), n = num(ctx.n);
+  state.challenges = state.challenges||[]; state.history = state.history||[]; state.opt = state.opt||{lowStreak:0};
+  if (!state.claimTypeLocked && CT[d.claim_type]) state.claimType = d.claim_type;
+  closeChallenges(state.challenges, d.updates, n, cfg);
+  const mv = MOVE[d.move];
+  const raisedDim = d.challenge && DIM_KEYS.includes(d.challenge.dim) ? d.challenge.dim : (mv ? mv.feeds[0] : null);
+  const cl = clampScores(state.scores, d.scores, {claimType:state.claimType, families:ethicsFamilies(state.turns),
+    challenges:state.challenges, raisedDim});
+  state.scores = cl.scores;
+  const entry = {n, s:Object.assign({}, state.scores), dim:null};
+  state.history.push(entry);
+  let res = null;
+  if (ctx.evaluate){
+    res = pushbackValue(state, {askedVerdict:ctx.askedVerdict, modelReady:!!d.ready_for_verdict, cfg:ctx.cfg});
+    state.opt.lowStreak = res.lowStreak; state.opt.last = res;
+  }
+  const verdict = !!(res && res.decision==="verdict");
+  let raise = null;
+  if (!verdict){
+    raise = raiseChallenge(state.challenges, d.challenge, n, !!d.new_info, cfg, mv ? mv.feeds[0] : null);
+    entry.dim = raisedDim; entry.ch = raise.id;
+  }
+  return {res, verdict, raise, notes:cl.notes, dim:raisedDim};
+}
+
+if (typeof window!=="undefined" && window.__TS_TEST__===true)
+  window.__TS_TEST__ = {pushbackValue, reduceTurn, clampScores, closeChallenges, raiseChallenge, ethicsFamilies,
+    movesFor, guessClaimType, CONFIG, DIMENSIONS, MOVES, CLAIM_TYPES};
+/* OPTIMIZER:END */
 
 const $ = id => document.getElementById(id);
-const STORE = "thinking-sharpener.session.v2", KEYSTORE = "thinking-sharpener.apikey";
+// v3: seven dimensions, claim type, challenge ledger, optimizer state. Old v2 saves are simply ignored.
+const STORE = "thinking-sharpener.session.v3", KEYSTORE = "thinking-sharpener.apikey";
 let state = fresh(), ctl = null, busy = false;
 let sampleFn = null, downloads = null;
 const inClaude = !!(window.claude && window.claude.use);
 
-function fresh(){ return {mode:"Clarify", claim0:"", turns:[], versions:[], assumptions:[], scores:{}, stage:"definition", phase:"start", summary:null, fast:false}; }
+function fresh(){ return {v:3, mode:"Clarify", claim0:"", turns:[], versions:[], assumptions:[], scores:{}, stage:"definition", phase:"start", summary:null, fast:false,
+  claimType:null, claimTypeLocked:false, challenges:[], history:[], opt:{lowStreak:0, graceUntil:0, last:null}, verdict:null}; }
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
-function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE)||"null"); return s && s.claim0 ? s : null; }catch(e){ return null; } }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE)||"null"); return s && s.v===3 && s.claim0 ? s : null; }catch(e){ return null; } }
 function getKey(){ try{ return localStorage.getItem(KEYSTORE)||""; }catch(e){ return ""; } }
 
 /* ---------- engines ---------- */
@@ -424,7 +885,9 @@ function parseJSON(text){
   throw {code:"invalid_json"};
 }
 
-async function ask(prompt, {signal, maxTokens}){
+// One model call. Every prompt starts with the line "[thinking-sharpener/v2]" (the proxy requires it).
+// Three engines: the Claude artifact runtime, the proxy (CONFIG.proxyUrl), or Anthropic with the visitor's key.
+async function ask(prompt, {signal, maxTokens, kind}){
   if (inClaude){
     const s = sampleFn || await claude.use("sample");
     if (!s) throw {code:"sampling_disabled"};
@@ -439,7 +902,7 @@ async function ask(prompt, {signal, maxTokens}){
   try{
     if (CONFIG.proxyUrl){
       res = await fetch(CONFIG.proxyUrl, {method:"POST", headers:{"content-type":"application/json"}, signal,
-        body: JSON.stringify({prompt, fast: !!state.fast, maxTokens: maxTokens||1200})});
+        body: JSON.stringify({prompt, fast: !!state.fast, maxTokens: maxTokens||1200, kind: kind||undefined})});
     } else {
       const key = getKey();
       if (!key){ $("keyPanel").hidden = false; throw {code:"no_key"}; }
@@ -448,6 +911,7 @@ async function ask(prompt, {signal, maxTokens}){
         "anthropic-dangerous-direct-browser-access":"true"}});
     }
   }catch(e){ if (e && e.name==="AbortError") throw {code:"cancelled"}; if (e && e.code) throw e; throw {code:"network"}; }
+  if (CONFIG.proxyUrl && !res.ok) throw await proxyError(res);
   if (res.status===401 || res.status===403) throw {code:"bad_key"};
   if (res.status===429 || res.status===529) throw {code:"rate_limited"};
   if (!res.ok) throw {code:"upstream_error"};
@@ -456,6 +920,22 @@ async function ask(prompt, {signal, maxTokens}){
   if (!CONFIG.proxyUrl && data.stop_reason==="max_tokens") throw {code:"invalid_json"};
   const text = CONFIG.proxyUrl ? String(data.text||"") : (data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");
   return parseJSON(text);
+}
+// The proxy answers errors as {error:{code, message}} (see worker/src/index.js).
+async function proxyError(res){
+  let code = "";
+  try{ const j = await res.json(); code = (j && j.error && j.error.code) || ""; }catch(e){}
+  if (code==="daily_cap") return {code:"daily_cap"};
+  if (code==="rate_limited" || res.status===429) return {code:"rate_limited", msg:waitCopy(Number(res.headers.get("retry-after"))||60)};
+  if (code==="bad_origin") return {code:"bad_origin"};
+  if (code==="challenge_required" || res.status===401) return {code:"challenge_required"};
+  if (res.status===413) return {code:"prompt_too_large"};
+  return {code:"upstream_error"};
+}
+function waitCopy(sec){
+  const when = sec<60 ? `${sec} seconds` : sec<5400 ? `about ${Math.max(1,Math.round(sec/60))} minute${Math.round(sec/60)>1?"s":""}`
+    : `about ${Math.round(sec/3600)} hours (after midnight Pacific)`;
+  return `The free service is busy. Try again in ${when}.`;
 }
 
 /* ---------- voice: dictation in, questions read aloud out ----------
@@ -489,8 +969,10 @@ function webSpeechProvider(){
   };
 }
 // TODO(fallback): when !SR && CONFIG.transcribeUrl && window.MediaRecorder, return a recorder provider with
-// the same interface: getUserMedia + MediaRecorder, POST each ~15s chunk to CONFIG.transcribeUrl (a server-side
-// Whisper endpoint) and call h.onFinal with the text it returns. Nothing else in the page needs to change.
+// the same interface: getUserMedia + MediaRecorder recording ONE complete clip per mic press (start on press,
+// stop on the second press or at 5 minutes, then restart a fresh recorder for the next clip; no 15s timeslice
+// chunks). POST each finished clip to CONFIG.transcribeUrl (the proxy's /transcribe, Whisper) and call h.onFinal
+// with the text it returns. Nothing else in the page needs to change.
 const PROVIDER = SR ? webSpeechProvider() : null;
 
 const DICT_MSG = {
@@ -632,7 +1114,7 @@ function speak(d){
   const text=[d.reflect, d.question].filter(Boolean).join(" "); if (!text) return;
   try{ hush(); const u=new SpeechSynthesisUtterance(text); u.lang=dictLang(); speechSynthesis.speak(u); }catch(e){}
 }
-const lastBot = () => { const t=[...state.turns].reverse().find(t=>t.role==="bot"); return t && t.data; };
+const lastBot = () => { const t=[...state.turns].reverse().find(t=>t.role==="bot" && !t.data.held); return t && t.data; };
 
 [$("claimIn"), $("answer")].forEach(attachMic);
 if (PROVIDER){
@@ -669,14 +1151,24 @@ EXAMPLES.forEach(ex => {
   b.onclick=()=>{ finishDictation(); setVal($("claimIn"), ex.text); setMode(ex.mode); $("claimIn").focus(); };
   $("examples").appendChild(b);
 });
-LENSES.forEach(l => {
-  const li=document.createElement("li"); const b=document.createElement("b"); b.textContent=l.name;
-  const sm=document.createElement("small"); sm.textContent=l.who; b.appendChild(sm);
-  const sp=document.createElement("span"); sp.textContent=l.test; li.append(b,sp); $("lensList").appendChild(li);
+DIMENSIONS.forEach(d => {
+  const li=document.createElement("li"); li.title=d.draws;
+  const b=document.createElement("b"); b.textContent=d.name;
+  const sm=document.createElement("small"); sm.textContent=d.trad.join(" · "); b.appendChild(sm);
+  const sp=document.createElement("span"); sp.textContent=d.short; li.append(b,sp); $("lensList").appendChild(li);
 });
+const chOpt = (v,t) => { const o=document.createElement("option"); o.value=v; o.textContent=t; return o; };
+$("ctypeSel").append(chOpt("","Change"), ...CLAIM_TYPES.map(c=>chOpt(c.key, c.name)));
+$("ctypeSel").onchange = e => {
+  const v=e.target.value; e.target.value="";
+  if (!CT[v]) return;
+  state.claimType=v; state.claimTypeLocked=true;
+  if (state.opt.last) state.opt.last = pushbackValue(state, {evaluate:false});
+  save(); renderLedger();
+};
 
 const saved = load();
-if (saved && saved.phase!=="start" && saved.scores) $("resumeBtn").hidden=false;
+if (saved && saved.phase!=="start") $("resumeBtn").hidden=false;
 $("resumeBtn").onclick=()=>{ state=saved; $("fastIn").checked=!!state.fast; renderAll(); };
 
 $("startBtn").onclick = async () => {
@@ -684,68 +1176,133 @@ $("startBtn").onclick = async () => {
   const c=$("claimIn").value.trim();
   if(!c){ $("claimIn").focus(); $("claimIn").placeholder=PROVIDER?"Type or say one idea, claim, or argument first.":"Type one idea, claim, or argument first."; return; }
   const m=state.mode; state=fresh(); state.mode=m; state.claim0=c; state.fast=$("fastIn").checked;
+  state.claimType=guessClaimType(c);
   state.versions=[c]; state.phase="session"; renderAll(); save(); await botTurn();
 };
 
-/* ---------- prompts ---------- */
+/* ---------- prompts ----------
+   Kept compact and flat: the production backend is a small free model. Every prompt's first line is the app marker. */
+const MARK = "[thinking-sharpener/v2]";
+const STATUS_LABEL = {open:"Open", answered:"Answered", narrowed:"Narrowed", conceded:"Conceded", parked:"Parked"};
+const ctName = () => CT[state.claimType] ? CT[state.claimType].name : "Unclassified";
 function transcript(){
-  return state.turns.map(t => t.role==="user" ? "PERSON: "+t.text : "COACH: "+t.data.question).join("\n");
+  return state.turns.map(t => t.role==="user" ? "PERSON: "+t.text
+    : t.role==="verdict" ? `COACH VERDICT (${SOUNDNESS[t.data.soundness].label}): ${t.data.headline}`
+    : t.data.held ? "" : "COACH: "+t.data.question).filter(Boolean).join("\n");
 }
-function lensBlock(){ return LENSES.map(l=>`- ${l.key} (${l.name}, after ${l.who}): ${l.test}`).join("\n"); }
+const dimLines = () => DIMENSIONS.map(d=>`- ${d.key} (${d.name}): ${d.test} 3 = ${d.a3}.`).join("\n");
+const scoreLine = () => DIMENSIONS.map(d=>`${d.name} ${num(state.scores[d.key])}`).join(", ")+`. Total ${totalOf(state.scores)}/${MAX_SCORE}.`;
+const chLine = () => state.challenges.length
+  ? state.challenges.map(c=>`${c.text} [${DIM[c.dim] ? DIM[c.dim].name : "general"}]: ${c.status}`).join("; ") : "none";
+function challengeBlock(){
+  const open = state.challenges.filter(c=>c.status==="open"), done = state.challenges.filter(c=>c.status!=="open");
+  return `Open challenges (reuse the id to follow up; one follow-up at most, with a different move, then settle or park it):
+${open.length ? open.map(c=>`- ${c.id} [${c.dim}, asked ${c.pushes}/${CONFIG.optimizer.maxPushes}]: ${c.text}`).join("\n") : "- none"}
+Settled. Do NOT relitigate these; raise one again only if the person says something new, then set "new_info":true and quote it:
+${done.length ? done.map(c=>`- ${c.id} ${c.status}: ${c.text}`).join("\n") : "- none"}`;
+}
+function ethicsLine(){
+  if (state.claimType!=="normative") return "";
+  const f = ethicsFamilies(state.turns);
+  return `\nEthical claim: test it under at least two framework families (outcomes; duty and rights; fairness (contract); character and care) and never say which framework wins. Families answered so far: ${f.join(", ")||"none"}. Consequences cannot go above 3 until two families are answered. If frameworks conflict and the person states how they weigh them, that settles the point.`;
+}
 function turnPrompt(extra){
-  const n = state.turns.filter(t=>t.role==="user").length;
-  return `You are the coach inside Thinking Sharpener, a critical-thinking tool built on the Socratic method. You help the person examine THEIR OWN idea until it is clear, consistent, and defensible.
+  const n = answersOf(state).length;
+  const classify = n===0 && !state.claimTypeLocked;
+  return `${MARK}
+You are the coach in Thinking Sharpener, a Socratic critical-thinking tool. You help the person examine THEIR OWN claim until it is clear, consistent and defensible.
 
-How you interact (the Socratic method):
-- Like Socrates, you profess no answer. Never give your opinion, verdict, facts, examples, or arguments. Never write or rewrite the argument for them. Only ask.
-- Ask exactly ONE question, under 35 words, in plain modern language. No compound questions.
-- Move through the Socratic arc in order, but only advance when the person has earned it:
-${STAGES.map(s=>`  ${s.key}: ${s.hint}`).join("\n")}
-- Draw each question from one of these philosophers' tools, and name it in "move" and "who":
-  Socrates (definition, counterexample, elenchus: show a tension between two things the person said), Aristotle (premises and conclusion, non-contradiction, practical wisdom), Descartes (doubt, divide the problem into parts), Hume (what evidence, is confidence proportioned to it, cause vs correlation), Popper (what would prove it wrong), Mill (state the strongest opposing view), Kant (would this hold if everyone acted on it; only for ethical claims), Confucius (what do you actually know vs assume).
-- When you see a contradiction between two things the person said, quote both briefly and ask which one they keep. That is the elenchus.
-- If the person asks you to answer or decide for them, decline in a few words in "reflect" and hand the thinking back with a question.
-- "reflect" mirrors the person's last answer in under 20 words using their words. No praise. "" on the first turn.
-- "paths": normally []. If the person says they are stuck, or gives two short or vague answers in a row, give exactly two contrasting directions, each phrased as a question.
-- After about ${CONFIG.wrapUpNudgeAfter} exchanges, move to reformulation and mention in "reflect" that wrapping up or taking a break is a good option.
-- If the person shares personal distress, stop examining. Use "reflect" to acknowledge it kindly and ask whether they have someone they trust to talk to.
+Rules:
+- Only ask. Never give your opinion, verdict, facts, examples or arguments. Never write or rewrite the argument for them.
+- Ask exactly ONE question, under 35 words, in plain language, no compound questions. Fill {placeholders} in a move only with the person's own words.
+- Principle of charity: read each answer in its strongest plausible form. A relevant reason a fair critic would accept as plausible answers a challenge; it need not be conclusive.
+- Narrowing the claim ("usually", "for small sellers") is a success, not a retreat. Prefer helping them narrow the claim over refuting it. Concede ground they have earned.
+- When an answer settles a challenge, say so in "reflect" in a few words, e.g. "That answers the base-rate question." No other praise.
+- Insistence, repetition or a change of subject do not settle a challenge: mark it parked, neutrally, and move on. Do not argue and do not cave.
+- Press only on premises the person asserted that carry weight. Match rigor to stakes: less for reversible, low-stakes claims.
+- If two questions on one test changed nothing, switch to another test or move to reformulation.
+- If they ask you to decide for them, decline in a few words in "reflect" and hand the thinking back with a question.
+- "reflect": mirror their last answer in under 20 words, using their words. "" on the first turn.
+- "paths": normally []. If they are stuck, or gave two short or vague answers in a row, give exactly two contrasting directions, each a question.
+- If they share personal distress, stop examining: acknowledge it kindly in "reflect" and ask whether they have someone they trust to talk to.
+- After about ${CONFIG.wrapUpNudgeAfter} answers, move to reformulation.
 
-How you score (update every turn, judging the CURRENT state of the person's thinking, 0-5 each):
-${lensBlock()}
-Scale: 0 = not yet examined in this conversation; 1 = absent or contradicted; 2 = weak; 3 = adequate; 4 = strong; 5 = exemplary, would satisfy that philosopher. Be strict: an unexamined first claim usually scores 0-2 on most tests. Scores may go DOWN if an answer reveals a problem.
+Stages, in order; advance only when earned:
+${STAGES.map(s=>`- ${s.key}: ${s.hint}`).join("\n")}
 
-Also return:
-- "claim_now": the person's current claim in at most 30 words, built ONLY from words and ideas the person has stated.
-- "assumption": one NEW unstated assumption their reasoning relies on, neutral, under 15 words, or "". Already listed: ${state.assumptions.length ? state.assumptions.map(a=>'"'+a+'"').join("; ") : "none"}.
+Moves. Pick one and put its id in "move":
+${movesFor(state.claimType, state.mode).map(m=>`- ${m.id} (${m.name}, ${m.by}): ${m.template}`).join("\n")}
+
+${challengeBlock()}
+"challenge": the challenge your new question raises: {"id":"short-slug","dim":"a test key","text":"under 12 words"}, or null.
+"updates": status changes to OPEN challenges after the latest answer, as [{"id":"...","status":"..."}]. answered = a relevant reason or evidence, a named crux, or a stated value weighting; narrowed = they qualified the claim so the challenge no longer applies; conceded = they accepted it and revised; parked = genuinely open and they said what would settle it, or they only insisted.
+
+Score each test 0-5, judging the CURRENT state of their thinking:
+${dimLines()}
+0 = not yet examined; 1 = absent or contradicted; 2 = weak; 3 = adequate; 4 = strong; 5 = exemplary. Strict but fair: a first claim usually scores 0-2. Lower a score only for a NEW problem, never again for a settled challenge.${ethicsLine()}
+
+Claim type: ${classify ? `classify the claim as one of ${CLAIM_TYPES.map(c=>c.key).join(", ")} (normative = ethical or evaluative). A first guess from its wording: ${state.claimType}.` : `${state.claimType} (${ctName()}). Re-classify only if the claim changes kind.`}
+"claim_now": their current claim in at most 30 words, built ONLY from their words and ideas.
+"assumption": one NEW unstated assumption their reasoning relies on, neutral, under 15 words, or "". Already listed: ${state.assumptions.length ? state.assumptions.map(a=>'"'+a+'"').join("; ") : "none"}.
+"ready_for_verdict": true only if more questions are unlikely to improve their thinking.
 
 Mode: ${state.mode}. ${MODES[state.mode].goal}
 Original claim: "${state.claim0}"
-Current stage: ${state.stage}. Exchanges so far: ${n}.
+Stage: ${state.stage}. Answers so far: ${n}.
 
 Conversation:
-${transcript() || "(none yet: ask your opening question, normally a Socratic definition question)"}
+${transcript() || "(none yet: ask your opening question)"}
 ${extra||""}
 
 Reply with only this JSON object and no other text:
-{"stage":"definition","move":"Definition","who":"Socrates","reflect":"","question":"...","paths":[],"assumption":"","claim_now":"...","scores":{"definition":1,"consistency":0,"evidence":0,"falsifiability":0,"otherside":0,"humility":0}}`;
+{"claim_type":"${state.claimType||"empirical"}","stage":"definition","move":"define_terms","reflect":"","question":"...","challenge":{"id":"define-term","dim":"clarity","text":"..."},"updates":[],"new_info":false,"paths":[],"assumption":"","claim_now":"...","scores":{${DIM_KEYS.map(k=>`"${k}":0`).join(",")}},"ready_for_verdict":false}`;
 }
-function summaryPrompt(){
-  return `You are closing a Thinking Sharpener session, a Socratic critical-thinking exercise. Use ONLY ideas the person stated. Add no arguments, facts or verdicts of your own. Write in second person ("you"), plainly.
+function verdictPrompt(){
+  return `${MARK}
+You are closing the questioning in Thinking Sharpener, a Socratic critical-thinking exercise. Give a verdict on the SOUNDNESS OF THE REASONING as the person argued it in this conversation.
 
-Score the person's thinking as it now stands, 0-5 on each test, with a one-sentence reason grounded in what they said:
-${lensBlock()}
-Scale: 0 not examined, 1 absent or contradicted, 2 weak, 3 adequate, 4 strong, 5 exemplary. Be strict and fair.
+Rules:
+- Judge the reasoning and the position as argued, not the topic. Do not give your own view of the topic.
+- Use ONLY what the person said. Add no new facts, examples, arguments or objections.
+- Ground every reason in their words and name the test it passed or failed.
+- Be charitable: a narrowed or qualified claim can be sound. Insistence earns nothing.
+- Plain words, second person ("you").
 
-Mode: ${state.mode}
+soundness: "sound" = holds up on the tests that matter for this kind of claim; "sound_with_caveats" = holds within stated limits or on stated conditions; "not_yet_sound" = a key test is unmet or unexamined; "unsound" = a contradiction, or the reasons do not support the claim.
+
+Claim type: ${ctName()}. Mode: ${state.mode}.
 Original claim: "${state.claim0}"
-Claim versions: ${state.versions.map((v,i)=>`v${i+1}: "${v}"`).join(" | ")}
+Claim now: "${state.versions[state.versions.length-1]||state.claim0}"
+Scores (0-5): ${scoreLine()}
+Challenges: ${chLine()}
 Assumptions surfaced: ${state.assumptions.join("; ") || "none"}
 
 Conversation:
 ${transcript()}
 
 Reply with only this JSON object:
-{"landed":"their claim as it now stands, 1-2 sentences, their words","changed":"2-3 sentences on how it shifted","strongest":"1-2 sentences on the best-supported part, citing their reasons","scores":{"definition":{"score":3,"why":"..."},"consistency":{"score":3,"why":"..."},"evidence":{"score":2,"why":"..."},"falsifiability":{"score":1,"why":"..."},"otherside":{"score":2,"why":"..."},"humility":{"score":3,"why":"..."}},"assumptions":["up to 4"],"pressure":["up to 4 open weaknesses"],"questions":["3-5 questions to keep thinking about"]}`;
+{"soundness":"sound_with_caveats","headline":"one line, under 25 words","reasons":[{"dim":"evidence","ok":true,"why":"..."}],"caveats":["..."],"strongest":"the strongest version of their claim, in their own words","would_change":"what would change this verdict"}
+reasons: 2-4 items; dim is a test key (${DIM_KEYS.join(", ")}); ok is true if that test passed, false if it failed. caveats: 0-3 conditions under which the claim holds.`;
+}
+function summaryPrompt(){
+  return `${MARK}
+You are closing a Thinking Sharpener session, a Socratic critical-thinking exercise. Use ONLY ideas the person stated. Add no arguments, facts or verdicts of your own. Write in second person ("you"), plainly.
+
+Score the person's thinking as it now stands, 0-5 on each test, with a one-sentence reason grounded in what they said:
+${dimLines()}
+0 not examined, 1 absent or contradicted, 2 weak, 3 adequate, 4 strong, 5 exemplary. Be strict and fair.${ethicsLine()}
+
+Claim type: ${ctName()}. Mode: ${state.mode}.
+Original claim: "${state.claim0}"
+Claim versions: ${state.versions.map((v,i)=>`v${i+1}: "${v}"`).join(" | ")}
+Challenges: ${chLine()}
+Assumptions surfaced: ${state.assumptions.join("; ") || "none"}
+
+Conversation:
+${transcript()}
+
+Reply with only this JSON object:
+{"landed":"their claim as it now stands, 1-2 sentences, their words","changed":"2-3 sentences on how it shifted","strongest":"1-2 sentences on the best-supported part, citing their reasons","scores":{${DIM_KEYS.map(k=>`"${k}":{"score":2,"why":"..."}`).join(",")}},"assumptions":["up to 4"],"pressure":["up to 4 open weaknesses, parked challenges first"],"questions":["3-5 questions to keep thinking about"]}`;
 }
 
 /* ---------- turns ---------- */
@@ -753,6 +1310,10 @@ const ERR = {
   not_granted:"Claude access was not allowed for this page. Reload to be asked again.",
   sampling_disabled:"Sign in to Claude to run a session on this page.",
   rate_limited:"Thinking Sharpener has hit its free usage limit for now. Wait a few minutes, then retry.",
+  daily_cap:"Today's free capacity is used up. It resets at midnight Pacific.",
+  bad_origin:"This copy isn't allowed to use the shared service.",
+  challenge_required:"Verification needed, reload the page.",
+  upstream_error:"The AI service had a problem with that turn.",
   session_expired:"Your sign-in expired. Sign in again, then retry.",
   refused:"That turn was declined. Try rephrasing what you sent.",
   invalid_json:"The reply came back malformed.",
@@ -761,149 +1322,337 @@ const ERR = {
   bad_key:"The API key was rejected. Check it under “API key”.",
   network:"Could not reach the model. Check your connection."
 };
-const errCopy = c => ERR[c] || "Something interrupted the reply.";
-const clamp = v => Math.max(0, Math.min(5, Math.round(Number(v)||0)));
+const NO_RETRY = ["not_granted","sampling_disabled","no_key","daily_cap","bad_origin","challenge_required","prompt_too_large"];
+const errCopy = e => (e && e.msg) || ERR[e && e.code] || "Something interrupted the reply.";
+function handleErr(e, retry){
+  const c = e && e.code;
+  if (c==="cancelled") renderSession();
+  else if (NO_RETRY.includes(c)) addNote(errCopy(e));
+  else addRetry(errCopy(e), retry);
+}
+const CT_ALIAS = {ethical:"normative", evaluative:"normative", "ethical/evaluative":"normative", moral:"normative",
+  factual:"empirical", fact:"empirical", prediction:"predictive", forecast:"predictive", personal_belief:"personal"};
+const VERDICT_ASK = /\b(give|tell|what'?s|what is|your|a|the|ready for)\b[^.?!\n]{0,24}\bverdict\b/i;
 
-async function botTurn(extra){
+// Validate one turn reply. Unknown move ids fall back gracefully (shown as the model wrote them, or "Question").
+function cleanTurn(d){
+  const raw = String(d.move||"").trim();
+  const mv = MOVE[raw] || MOVE[slug(raw).replace(/-/g,"_")] || MOVES.find(m=>m.name.toLowerCase()===raw.toLowerCase()) || null;
+  let ct = d.claim_type && typeof d.claim_type==="object" ? d.claim_type.primary : d.claim_type;
+  ct = String(ct||"").toLowerCase().trim(); ct = CT_ALIAS[ct] || ct;
+  const c = d.challenge;
+  return {
+    claim_type: ct,
+    stage: STAGES.some(s=>s.key===d.stage) ? d.stage : state.stage,
+    move: mv ? mv.id : "", moveRaw: mv ? "" : raw.slice(0,40),
+    reflect:String(d.reflect||""), question:String(d.question),
+    paths:Array.isArray(d.paths)?d.paths.slice(0,2).map(String):[],
+    assumption:String(d.assumption||"").trim(), claim_now:String(d.claim_now||"").trim(),
+    challenge: c && typeof c==="object" && (c.id||c.text) ? {id:String(c.id||""), dim:String(c.dim||"").toLowerCase().trim(), text:String(c.text||"")} : null,
+    updates: Array.isArray(d.updates) ? d.updates.slice(0,8) : [],
+    new_info: d.new_info===true,
+    scores: d.scores && typeof d.scores==="object" ? d.scores : null,
+    ready_for_verdict: d.ready_for_verdict===true
+  };
+}
+
+/* One coach turn. evaluate: run the optimizer (after a new answer). If it says "verdict", the new question is
+   held back (only its "reflect" shows) and the verdict is asked for instead. A question that re-raises a settled
+   challenge is sent back once with a note. */
+async function botTurn(o){
+  o = o||{}; let extra = o.extra||"", verdictRes = null;
   setBusy(true); const th=addThinking(); ctl=new AbortController();
   try{
-    const d = await ask(turnPrompt(extra), {signal:ctl.signal});
-    th.remove();
-    if (!d || typeof d.question!=="string") throw {code:"invalid_json"};
-    const clean = {
-      stage: STAGES.some(s=>s.key===d.stage) ? d.stage : state.stage,
-      move:String(d.move||"Question"), who:String(d.who||""), reflect:String(d.reflect||""), question:String(d.question),
-      paths:Array.isArray(d.paths)?d.paths.slice(0,2).map(String):[],
-      assumption:String(d.assumption||"").trim(), claim_now:String(d.claim_now||"").trim()
-    };
-    state.turns.push({role:"bot", data:clean});
-    state.stage = clean.stage;
-    if (d.scores && typeof d.scores==="object") LENSES.forEach(l=>{ if (l.key in d.scores) state.scores[l.key]=clamp(d.scores[l.key]); });
-    if (clean.assumption && !state.assumptions.some(a=>a.toLowerCase()===clean.assumption.toLowerCase())) state.assumptions.push(clean.assumption);
-    if (clean.claim_now && clean.claim_now!==state.versions[state.versions.length-1]) state.versions.push(clean.claim_now);
-    save(); renderSession(); speak(clean);
-  }catch(e){
-    th.remove(); const c=e&&e.code;
-    if (c==="cancelled") renderSession();
-    else if (["not_granted","sampling_disabled","no_key"].includes(c)) addNote(errCopy(c));
-    else addRetry(errCopy(c), ()=>botTurn(extra));
-  }finally{ setBusy(false); }
+    const n = answersOf(state).length;
+    for (let attempt=0; ; attempt++){
+      const d = await ask(turnPrompt(extra), {signal:ctl.signal, maxTokens:1200, kind:"turn"});
+      if (!d || typeof d.question!=="string" || !d.question.trim()) throw {code:"invalid_json"};
+      const clean = cleanTurn(d);
+      const next = JSON.parse(JSON.stringify(state));
+      const out = reduceTurn(next, clean, {n, evaluate:!!o.evaluate, askedVerdict:!!o.askedVerdict});
+      if (out.raise && !out.raise.ok && attempt===0){
+        extra += `\nNOTE: your draft question re-raised the settled challenge "${out.raise.id}". Do not ask about it again unless the person adds something new. Ask about a different gap.`;
+        continue;
+      }
+      state = next;
+      const turn = {stage:clean.stage, move:clean.move, moveRaw:clean.moveRaw, reflect:clean.reflect, question:clean.question,
+        paths:out.verdict ? [] : clean.paths, assumption:clean.assumption, claim_now:clean.claim_now,
+        dim:out.dim, ch:out.raise ? out.raise.id : null, held:out.verdict || undefined};
+      state.turns.push({role:"bot", data:turn});
+      state.stage = clean.stage;
+      if (clean.assumption && !state.assumptions.some(a=>a.toLowerCase()===clean.assumption.toLowerCase())) state.assumptions.push(clean.assumption);
+      if (clean.claim_now && clean.claim_now!==state.versions[state.versions.length-1]) state.versions.push(clean.claim_now);
+      if (!o.evaluate && n>0) state.opt.last = pushbackValue(state, {evaluate:false}); // keep the readout current
+      th.remove(); save(); renderSession();
+      if (out.verdict) verdictRes = out.res; else speak(turn);
+      break;
+    }
+  }catch(e){ th.remove(); handleErr(e, ()=>botTurn(o)); }
+  finally{ setBusy(false); }
+  if (verdictRes) await runVerdict(verdictRes);
 }
-function send(text, extra, fromBox){
-  text=(text||"").trim(); if(!text||busy) return;
-  state.turns.push({role:"user", text}); if(fromBox) setVal($("answer"),""); save(); renderSession(); botTurn(extra);
+// After a verdict, more answers get a fresh start: the low-value streak resets and the optimizer waits graceAnswers.
+function resumeAfterVerdict(n){ state.opt.lowStreak=0; state.opt.graceUntil = n + CONFIG.optimizer.graceAnswers + 1; }
+function send(text, o){
+  o=o||{}; text=(text||"").trim(); if(!text||busy) return;
+  const last = state.turns[state.turns.length-1];
+  if (last && last.role==="verdict") resumeAfterVerdict(answersOf(state).length);
+  const u = {role:"user", text}; if (o.stuck) u.stuck=true; if (o.kind) u.kind=o.kind;
+  state.turns.push(u); if(o.fromBox) setVal($("answer"),""); save(); renderSession();
+  botTurn({extra:o.extra, evaluate:true, askedVerdict:!!o.askVerdict || VERDICT_ASK.test(text)});
 }
 // Send from the box: if the mic is on, stop it and keep what it heard (interim too), then send.
-function submitAnswer(){ if(busy) return; finishDictation(); send($("answer").value, "", true); }
+function submitAnswer(){ if(busy) return; finishDictation(); send($("answer").value, {fromBox:true}); }
 $("sendBtn").onclick=submitAnswer;
 $("answer").addEventListener("keydown", e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); submitAnswer(); } });
-$("stuckBtn").onclick=()=>send("I'm stuck. Give me two different directions to take this.", 'The person is stuck: fill "paths" with two contrasting directions.');
+$("stuckBtn").onclick=()=>send("I'm stuck. Give me two different directions to take this.", {stuck:true, extra:'The person is stuck: fill "paths" with two contrasting directions.'});
 $("restateBtn").onclick=()=>{ const a=$("answer"); setVal(a,"Let me restate my claim: "); a.focus(); a.setSelectionRange(a.value.length,a.value.length); };
+$("verdictBtn").onclick=()=>{
+  if (busy) return;
+  finishDictation();
+  const t=$("answer").value.trim();
+  if (t) return send(t, {fromBox:true, askVerdict:true}); // answer first, then judge it
+  if (!answersOf(state).length){ addNote("Answer at least one question first, so there is reasoning to judge."); return; }
+  const r = pushbackValue(state, {askedVerdict:true, evaluate:false}); state.opt.last = r; save();
+  runVerdict(r);
+};
 $("stopBtn").onclick=()=>ctl&&ctl.abort();
 $("wrapBtn").onclick=wrapUp;
 $("backBtn").onclick=()=>{ state.phase="session"; save(); renderAll(); };
 $("newBtn").onclick=$("new2Btn").onclick=()=>{ if(ctl) ctl.abort(); state=fresh(); try{localStorage.removeItem(STORE);}catch(e){} setVal($("claimIn"),""); $("resumeBtn").hidden=true; renderAll(); };
 
+function pushFurther(){
+  if (busy) return;
+  resumeAfterVerdict(answersOf(state).length);
+  const r = pushbackValue(state, {evaluate:false}); state.opt.last = r;
+  const per = r.components.perDim, top = DIM_KEYS.filter(k=>per[k].gain>0).sort((a,b)=>per[b].gain-per[a].gain)[0];
+  const oc = top && state.challenges.find(c=>c.dim===top && c.status==="open");
+  const gap = top ? `${DIM[top].name} (${per[top].score}/5)${oc ? `, open challenge "${oc.text}"` : ""}` : "whatever most limits the claim now";
+  save();
+  botTurn({evaluate:false, extra:`The person has seen your verdict and chose to keep going. Ask about the biggest remaining gap: ${gap}. Do not repeat an earlier question. "reflect" is "".`});
+}
+
+function cleanVerdict(d){
+  if (!d || typeof d!=="object") throw {code:"invalid_json"};
+  const headline = String(d.headline||"").trim(); if (!headline) throw {code:"invalid_json"};
+  const key = String(d.soundness||"").toLowerCase().trim().replace(/[\s,-]+/g,"_");
+  const list = x => Array.isArray(x) ? x.map(String).filter(s=>s.trim()) : (typeof x==="string" && x.trim() ? [x] : []);
+  const reasons = (Array.isArray(d.reasons)?d.reasons:[]).slice(0,4).map(r =>
+    typeof r==="string" ? {dim:"", ok:null, why:r}
+    : r && typeof r==="object" ? {dim:DIM_KEYS.includes(r.dim) ? r.dim : "", ok:typeof r.ok==="boolean" ? r.ok : null, why:String(r.why||r.text||"")}
+    : null).filter(r=>r && r.why.trim());
+  return {soundness:SOUNDNESS[key] ? key : "not_yet_sound", headline:headline.slice(0,300), reasons,
+    caveats:list(d.caveats).slice(0,4), strongest:String(d.strongest||"").trim(), would_change:String(d.would_change||"").trim()};
+}
+async function runVerdict(res){
+  if (busy) return;
+  setBusy(true); const th=addThinking("Weighing how sound the reasoning is"); ctl=new AbortController();
+  try{
+    const d = await ask(verdictPrompt(), {signal:ctl.signal, maxTokens:1500, kind:"verdict"});
+    th.remove();
+    const v = cleanVerdict(d);
+    v.n = answersOf(state).length; v.total = totalOf(state.scores); v.why = res ? res.reasons.slice(0,3) : [];
+    state.turns.push({role:"verdict", data:v}); state.verdict = v;
+    save(); renderSession(); speak({reflect:SOUNDNESS[v.soundness].label+". "+v.headline});
+  }catch(e){ th.remove(); handleErr(e, ()=>runVerdict(res)); }
+  finally{ setBusy(false); }
+}
+
 async function wrapUp(){
   if (busy) return;
-  if (!state.turns.some(t=>t.role==="user")){ addNote("Answer at least one question before wrapping up."); return; }
+  if (!answersOf(state).length){ addNote("Answer at least one question before wrapping up."); return; }
+  finishDictation();
   setBusy(true); const th=addThinking("Scoring your thinking"); ctl=new AbortController();
   try{
-    const d = await ask(summaryPrompt(), {signal:ctl.signal, maxTokens:2000});
+    const n = answersOf(state).length, needV = !state.verdict || state.verdict.n < n;
+    // The summary and (if the last verdict is stale) a fresh verdict, in parallel.
+    const [sum, ver] = await Promise.allSettled([
+      ask(summaryPrompt(), {signal:ctl.signal, maxTokens:2000, kind:"summary"}),
+      needV ? ask(verdictPrompt(), {signal:ctl.signal, maxTokens:1500, kind:"verdict"}) : Promise.resolve(null)]);
+    if (sum.status==="rejected") throw sum.reason;
     th.remove();
-    const arr = x => Array.isArray(x) ? x.map(String) : [];
+    const d = sum.value || {}, arr = x => Array.isArray(x) ? x.map(String) : [];
     const sc = {};
-    LENSES.forEach(l=>{ const v=(d.scores||{})[l.key]||{}; sc[l.key]={score:clamp(v.score), why:String(v.why||"")}; });
-    state.summary={landed:String(d.landed||""), changed:String(d.changed||""), strongest:String(d.strongest||""), scores:sc, assumptions:arr(d.assumptions), pressure:arr(d.pressure), questions:arr(d.questions)};
+    DIM_KEYS.forEach(k=>{ const v=(d.scores||{})[k]||{}; sc[k]={score:clamp05(v.score), why:String(v.why||"")}; });
+    if (state.claimType==="normative" && ethicsFamilies(state.turns).length<2 && sc.consequences.score>3){
+      sc.consequences.score=3; sc.consequences.why += " (Held at 3: tested under fewer than two ethical frameworks.)";
+    }
+    if (needV && ver.status==="fulfilled" && ver.value){
+      try{ const v=cleanVerdict(ver.value); v.n=n; v.total=totalOf(state.scores); v.why=["Given at wrap-up."];
+        state.turns.push({role:"verdict", data:v}); state.verdict=v; }catch(_){ /* summary still shows; verdict is optional */ }
+    }
+    state.summary={landed:String(d.landed||""), changed:String(d.changed||""), strongest:String(d.strongest||""), scores:sc,
+      assumptions:arr(d.assumptions), pressure:arr(d.pressure), questions:arr(d.questions)};
     state.phase="summary"; save(); renderAll();
-  }catch(e){ th.remove(); const c=e&&e.code; if(c!=="cancelled") addRetry(errCopy(c), wrapUp); }
+  }catch(e){ th.remove(); handleErr(e, wrapUp); }
   finally{ setBusy(false); }
 }
 
 /* ---------- rendering ---------- */
-function setBusy(b){ busy=b; ["sendBtn","stuckBtn","wrapBtn"].forEach(id=>$(id).disabled=b); $("stopBtn").hidden=!b; }
+function el(tag, cls, text){ const e=document.createElement(tag); if (cls) e.className=cls; if (text!=null) e.textContent=text; return e; }
+function setBusy(b){
+  busy=b; ["sendBtn","stuckBtn","wrapBtn","verdictBtn"].forEach(id=>$(id).disabled=b);
+  document.querySelectorAll(".verdict .vact button").forEach(x=>x.disabled=b);
+  $("stopBtn").hidden=!b;
+}
 function addThinking(label){ const d=document.createElement("div"); d.className="thinking"; d.innerHTML="<i></i>"; d.append(label||"Considering your answer"); $("log").appendChild(d); d.scrollIntoView({block:"nearest"}); return d; }
 function addNote(t){ const n=document.createElement("p"); n.className="note"; n.textContent=t; $("log").appendChild(n); }
 function addRetry(t, fn){ const n=document.createElement("p"); n.className="note"; n.textContent=t+" "; const b=document.createElement("button"); b.className="linkbtn"; b.textContent="Retry"; b.onclick=()=>{ n.remove(); fn(); }; n.appendChild(b); $("log").appendChild(n); }
-function total(scores){ return LENSES.reduce((a,l)=>a+(Number(scores[l.key])||0),0); }
+function total(scores){ return totalOf(scores); }
 function band(t, any){ if(!any) return BANDS[0][1]; let r=BANDS[1][1]; BANDS.slice(1).forEach(([min,label])=>{ if(t>=min) r=label; }); return r; }
+const moveLabel = data => { const m=MOVE[data.move]; return m ? {name:m.name, by:m.by, title:m.source} : {name:(/\s/.test(data.moveRaw||"") ? data.moveRaw : "Question"), by:"", title:""}; };
 
 function renderStages(){
   const el=$("stages"); el.textContent="";
   const idx=STAGES.findIndex(s=>s.key===state.stage);
   STAGES.forEach((s,i)=>{ const li=document.createElement("li"); li.textContent=s.label; li.title=s.hint; if(i<idx) li.className="done"; if(i===idx){ li.className="now"; li.setAttribute("aria-current","step"); } el.appendChild(li); });
 }
+// The verdict as a card in the conversation. Actions only on the latest card, while nothing has followed it.
+function verdictEl(v, actions){
+  const card=el("article","verdict"); card.dataset.s=v.soundness;
+  const head=el("div","vhead"); head.append(el("span","eyebrow","Verdict on your reasoning so far"), el("span","vbadge",SOUNDNESS[v.soundness].label));
+  card.append(head, el("p","vline",v.headline));
+  if (v.reasons.length){
+    const ul=el("ul","vreasons");
+    v.reasons.forEach(r=>{ const li=el("li"); const tag=el("b","vtag "+(r.ok===true?"pass":r.ok===false?"fail":"note"),
+      (r.ok===true?"Passed":r.ok===false?"Failed":"Note")+(r.dim?" · "+DIM[r.dim].name:"")); li.append(tag, document.createTextNode(" "+r.why)); ul.appendChild(li); });
+    card.appendChild(ul);
+  }
+  const sub=(h, node)=>{ const s=el("div","vsub"); s.append(el("h4",null,h), node); card.appendChild(s); };
+  if (v.caveats.length){ const ul=el("ul"); v.caveats.forEach(c=>ul.appendChild(el("li",null,c))); sub("Holds if", ul); }
+  if (v.strongest) sub("Strongest version, in your words", el("p","vstrong",v.strongest));
+  if (v.would_change) sub("What would change this verdict", el("p",null,v.would_change));
+  if (v.why && v.why.length) card.appendChild(el("p","vwhy","Why a verdict now: "+v.why.join(" ")));
+  if (actions){
+    const a=el("div","tools vact");
+    const pf=el("button","btn","Push further anyway"); pf.type="button"; pf.onclick=pushFurther; pf.title="Keep questioning on the biggest remaining gap";
+    const wu=el("button","btn primary","Wrap up and score"); wu.type="button"; wu.onclick=wrapUp;
+    a.append(pf,wu); card.appendChild(a);
+  }
+  return card;
+}
 function renderSession(){
   renderStages();
   const log=$("log"); log.textContent="";
-  const op=document.createElement("div"); op.className="msg me"; op.textContent=state.claim0; log.appendChild(op);
-  const lastBot=state.turns.map((t,i)=>t.role==="bot"?i:-1).filter(i=>i>=0).pop();
+  log.appendChild(el("div","msg me",state.claim0));
+  const lastIdx=state.turns.length-1;
+  const lastQ=state.turns.map((t,i)=>t.role==="bot"&&!t.data.held?i:-1).filter(i=>i>=0).pop();
   state.turns.forEach((t,i)=>{
-    if (t.role==="user"){ const d=document.createElement("div"); d.className="msg me"; d.textContent=t.text; log.appendChild(d); return; }
-    const d=document.createElement("div"); d.className="msg bot";
-    const mv=document.createElement("div"); mv.className="move"; mv.textContent=t.data.move;
-    if (t.data.who){ const w=document.createElement("span"); w.textContent=" · after "+t.data.who; mv.appendChild(w); }
+    if (t.role==="user"){ log.appendChild(el("div","msg me",t.text)); return; }
+    if (t.role==="verdict"){ log.appendChild(verdictEl(t.data, i===lastIdx)); return; }
+    const d=el("div","msg bot");
+    if (t.data.held){ if (t.data.reflect){ d.appendChild(el("p","reflect",t.data.reflect)); log.appendChild(d); } return; }
+    const ml=moveLabel(t.data), mv=el("div","move",ml.name); if (ml.title) mv.title=ml.title;
+    if (ml.by) mv.appendChild(el("span",null," · after "+ml.by));
     d.appendChild(mv);
-    if (t.data.reflect){ const r=document.createElement("p"); r.className="reflect"; r.textContent=t.data.reflect; d.appendChild(r); }
-    const q=document.createElement("p"); q.className="q"; q.textContent=t.data.question; d.appendChild(q);
-    if (i===lastBot && t.data.paths.length){
-      const ps=document.createElement("div"); ps.className="paths";
-      t.data.paths.forEach(p=>{ const b=document.createElement("button"); b.className="path"; b.type="button"; b.textContent=p; b.onclick=()=>send("Let's take this direction: "+p); ps.appendChild(b); });
+    if (t.data.reflect) d.appendChild(el("p","reflect",t.data.reflect));
+    d.appendChild(el("p","q",t.data.question));
+    if (i===lastQ && i===lastIdx && t.data.paths.length){
+      const ps=el("div","paths");
+      t.data.paths.forEach(p=>{ const b=el("button","path",p); b.type="button"; b.onclick=()=>send("Let's take this direction: "+p, {kind:"path"}); ps.appendChild(b); });
       d.appendChild(ps);
     }
     log.appendChild(d);
   });
-  const n=state.turns.filter(t=>t.role==="user").length;
-  if (n>=CONFIG.wrapUpNudgeAfter) addNote(`${n} rounds in. A good point to wrap up and get your score, or to step away and come back. The session is saved in this browser.`);
+  const n=answersOf(state).length, last=state.turns[lastIdx];
+  if (n>=CONFIG.wrapUpNudgeAfter && !(last && last.role==="verdict")) addNote(`${n} rounds in. A good point to ask for a verdict or wrap up, or to step away and come back. The session is saved in this browser.`);
+  $("verdictBtn").hidden = !!(last && last.role==="verdict");
   renderLedger();
   requestAnimationFrame(()=>{ const l=log.lastElementChild; if(l) l.scrollIntoView({block:"nearest"}); });
+}
+function renderPV(r){
+  const why=$("pvWhy"), det=$("pvDetail"); why.textContent=""; det.textContent="";
+  $("pvLvl").className="lvl"+(r ? " "+r.level.toLowerCase() : "");
+  $("pvLvl").textContent = r ? `${r.level} · net ${r.net>=0?"+":""}${r.net.toFixed(2)}` : "–";
+  $("pvFill").style.width = r ? Math.max(0,Math.min(1,r.net))*100+"%" : "0";
+  if (!r){ why.appendChild(el("li",null,"Measured after your first answer.")); $("pv").querySelector("details").hidden=true; return; }
+  $("pv").querySelector("details").hidden=false;
+  r.reasons.slice(0,2).forEach(x=>why.appendChild(el("li",null,x)));
+  const c=r.components, f=v=>(+v).toFixed(2);
+  const rows=[
+    ["Expected gain (EG)", f(c.expectedGain), "Σ weight × headroom × chance, over 7 tests"],
+    ["× Momentum", f(c.momentum), c.moved==null ? "neutral until 2 answers" : `scores moved ${plural(c.moved,"point")} in the last 2 answers`],
+    ["− Cost", f(c.cost.total), `base ${f(c.cost.base)}, fatigue ${f(c.cost.fatigue)}, length ${f(c.cost.length)}`]
+  ];
+  if (c.readyPenalty) rows.push(["− Model says ready", f(c.readyPenalty), "advisory input"]);
+  rows.push(["= Net value", f(c.net), `verdict after ${c.lowStreakToStop} readings below ${f(c.threshold)}; now ${c.lowStreak}`]);
+  rows.push(["Answers", String(c.answers), `no verdict before ${c.minAnswers}; always at ${c.hardCap}`]);
+  const t1=el("table","pvt"); rows.forEach(([a,b,cm])=>{ const tr=el("tr"); const td=el("td",null,a); td.appendChild(el("small",null,cm)); tr.append(td, el("td",null,b)); t1.appendChild(tr); });
+  const t2=el("table","pvt dims"); const hr=el("tr"); ["Test","Score","Chance","Gain"].forEach(h=>hr.appendChild(el("th",null,h))); t2.appendChild(hr);
+  DIM_KEYS.forEach(k=>{ const p=c.perDim[k], tr=el("tr");
+    tr.append(el("td",null,DIM[k].name+(p.priority?" ★":"")+(p.open?" · open":p.parked?" · parked":"")), el("td",null,p.score+"/5"), el("td",null,f(p.p)), el("td",null,f(p.gain))); t2.appendChild(tr); });
+  det.append(t1, t2, el("p","fine","★ priority test for this claim type. Chance falls ×0.55 for each push on a test that changed nothing."));
+  if (r.reasons.length>2){ const all=el("ul","why"); r.reasons.slice(2).forEach(x=>all.appendChild(el("li",null,x))); det.append(el("p","fine","Other signals:"), all); }
+}
+function renderChallenges(){
+  const chs=state.challenges||[], open=chs.filter(c=>c.status==="open"), done=chs.filter(c=>c.status!=="open");
+  $("chHead").textContent = chs.length ? `Challenges · ${open.length} open` : "Challenges";
+  const ul=$("chOpen"); ul.textContent="";
+  if (!open.length) ul.appendChild(el("li","empty", chs.length ? "None open." : "None yet. Each question raises one."));
+  open.forEach(c=>{ const li=el("li","open"); li.append(el("b",null,DIM[c.dim]?DIM[c.dim].name:"General"), document.createTextNode(" "+c.text+" "), el("small",null,`asked ${c.pushes}/${CONFIG.optimizer.maxPushes}`)); ul.appendChild(li); });
+  $("chDoneWrap").hidden=!done.length; $("chDoneSum").textContent=`${done.length} settled`;
+  const dl=$("chDone"); dl.textContent="";
+  done.forEach(c=>{ const li=el("li",c.status); li.append(el("b",null,STATUS_LABEL[c.status]+(c.auto?" (after follow-up)":"")+" · "+(DIM[c.dim]?DIM[c.dim].name:"General")), document.createTextNode(" "+c.text)); dl.appendChild(li); });
 }
 function renderLedger(){
   $("claimNow").textContent=state.versions[state.versions.length-1]||state.claim0;
   const s=state.scores||{}, any=Object.keys(s).length>0, t=total(s);
   $("total").firstChild.nodeValue = any ? String(t) : "–";
   $("band").textContent=band(t,any);
-  $("ledgerMini").textContent = any ? `${t}/30 · ${band(t,any)}` : "";
+  $("ledgerMini").textContent = any ? `${t}/${MAX_SCORE} · ${band(t,any)}` : "";
+  $("ctypeTxt").textContent = "Claim type: "+(CT[state.claimType] ? CT[state.claimType].name : "–");
   const m=$("meters"); m.textContent="";
-  LENSES.forEach(l=>{
-    const v=Number(s[l.key])||0;
-    const row=document.createElement("div"); row.className="meter"; row.title=l.source;
-    const lab=document.createElement("span"); lab.className="lab"; lab.textContent=l.name; const w=document.createElement("small"); w.textContent=l.who; lab.appendChild(w);
-    const bar=document.createElement("div"); bar.className="bar"; const fill=document.createElement("span"); fill.style.width=(v/5*100)+"%"; bar.appendChild(fill);
-    const o=document.createElement("output"); o.textContent = v ? v+"/5" : "–";
-    row.append(lab,bar,o); m.appendChild(row);
+  DIMENSIONS.forEach(d=>{
+    const v=Number(s[d.key])||0;
+    const row=el("div","meter"); row.title=d.name+": "+d.draws;
+    const lab=el("span","lab",d.name); lab.appendChild(el("small",null,d.trad.slice(0,3).join(" · ")));
+    const bar=el("div","bar"), fill=el("span"); fill.style.width=(v/5*100)+"%"; bar.appendChild(fill);
+    row.append(lab,el("output",null,v ? v+"/5" : "–"),bar); m.appendChild(row);
   });
+  renderPV(state.opt && state.opt.last);
+  renderChallenges();
   const vs=$("versions"); vs.textContent="";
-  state.versions.forEach((v,i)=>{ const li=document.createElement("li"); const b=document.createElement("b"); b.textContent="v"+(i+1); const sp=document.createElement("span"); sp.textContent=v; li.append(b,sp); vs.appendChild(li); });
+  state.versions.forEach((v,i)=>{ const li=el("li"); li.append(el("b",null,"v"+(i+1)), el("span",null,v)); vs.appendChild(li); });
   const as=$("assume"); as.textContent="";
-  if (!state.assumptions.length){ const li=document.createElement("li"); li.className="empty"; li.textContent="None yet. They appear as the questions dig in."; as.appendChild(li); }
-  else state.assumptions.forEach(a=>{ const li=document.createElement("li"); li.textContent=a; as.appendChild(li); });
+  if (!state.assumptions.length) as.appendChild(el("li","empty","None yet. They appear as the questions dig in."));
+  else state.assumptions.forEach(a=>as.appendChild(el("li",null,a)));
 }
 function fillList(el, arr){ el.textContent=""; (arr.length?arr:["None noted"]).forEach(x=>{ const li=document.createElement("li"); li.textContent=x; el.appendChild(li); }); }
 function pips(n){ return "●".repeat(n)+"○".repeat(5-n); }
+const chText = c => `${STATUS_LABEL[c.status]}${c.auto?" after its follow-up":""} · ${DIM[c.dim]?DIM[c.dim].name:"General"}: ${c.text}`;
 function renderSummary(){
   const s=state.summary; if(!s) return;
-  const n=state.turns.filter(t=>t.role==="user").length;
-  $("sumMeta").textContent=`${state.mode} session · ${n} exchange${n===1?"":"s"} · ${state.versions.length} claim version${state.versions.length===1?"":"s"}`;
+  const n=answersOf(state).length;
+  $("sumMeta").textContent=`${state.mode} session · ${ctName()} claim · ${n} exchange${n===1?"":"s"} · ${state.versions.length} claim version${state.versions.length===1?"":"s"}`;
   $("sLanded").textContent=s.landed; $("sChanged").textContent=s.changed; $("sStrong").textContent=s.strongest;
-  const flat={}; LENSES.forEach(l=>flat[l.key]=s.scores[l.key].score); const t=total(flat);
-  $("sTotal").innerHTML=""; $("sTotal").append(String(t)); const sm=document.createElement("small"); sm.textContent="/30"; $("sTotal").appendChild(sm);
+  $("sVerdict").textContent=""; $("sVerdict").hidden=!state.verdict; if (state.verdict) $("sVerdict").appendChild(verdictEl(state.verdict, false));
+  const flat={}; DIM_KEYS.forEach(k=>flat[k]=s.scores[k].score); const t=total(flat);
+  $("sTotal").innerHTML=""; $("sTotal").append(String(t)); $("sTotal").appendChild(el("small",null,"/"+MAX_SCORE));
   $("sBand").textContent=band(t,true);
   const rows=$("sRows"); rows.textContent="";
-  LENSES.forEach(l=>{
-    const r=document.createElement("div"); r.className="sc-row";
-    const b=document.createElement("b"); b.textContent=l.name; const w=document.createElement("small"); w.textContent=l.who; b.appendChild(w);
-    const p=document.createElement("div"); p.className="pips"; p.textContent=pips(s.scores[l.key].score); p.setAttribute("aria-label", s.scores[l.key].score+" out of 5");
-    const sp=document.createElement("span"); sp.textContent=s.scores[l.key].why;
-    r.append(b,p,sp); rows.appendChild(r);
+  DIMENSIONS.forEach(d=>{
+    const r=el("div","sc-row"); r.title=d.draws;
+    const b=el("b",null,d.name); b.appendChild(el("small",null,d.trad.join(" · ")));
+    const p=el("div","pips",pips(s.scores[d.key].score)); p.setAttribute("aria-label", s.scores[d.key].score+" out of 5");
+    r.append(b,p,el("span",null,s.scores[d.key].why)); rows.appendChild(r);
   });
   fillList($("sAssume"),s.assumptions); fillList($("sPressure"),s.pressure); fillList($("sQs"),s.questions);
+  fillList($("sChal"), state.challenges.map(chText));
+}
+function verdictText(v){
+  if (!v) return "";
+  const r = v.reasons.map(x=>`- **${x.ok===true?"Passed":x.ok===false?"Failed":"Note"}${x.dim?" · "+DIM[x.dim].name:""}:** ${x.why}`).join("\n");
+  return `## Verdict: ${SOUNDNESS[v.soundness].label}\n\n${v.headline}\n\n${r}\n` +
+    (v.caveats.length ? `\n**Holds if:**\n${v.caveats.map(c=>"- "+c).join("\n")}\n` : "") +
+    (v.strongest ? `\n**Strongest version, in your words:** ${v.strongest}\n` : "") +
+    (v.would_change ? `\n**What would change this verdict:** ${v.would_change}\n` : "") +
+    (v.why && v.why.length ? `\n*Why a verdict then: ${v.why.join(" ")}*\n` : "") + "\n";
 }
 function summaryText(){
-  const s=state.summary, L=a=>a.map(x=>"- "+x).join("\n");
-  const flat={}; LENSES.forEach(l=>flat[l.key]=s.scores[l.key].score); const t=total(flat);
-  const card=LENSES.map(l=>`- **${l.name}** (${l.who}): ${s.scores[l.key].score}/5. ${s.scores[l.key].why}`).join("\n");
-  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Mode:** ${state.mode}\n**Thinking score:** ${t}/30 (${band(t,true)})\n\n## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nThinking Sharpener, created by Jukta Basu Mallik\n`;
+  const s=state.summary, L=a=>(a.length?a:["None noted"]).map(x=>"- "+x).join("\n");
+  const flat={}; DIM_KEYS.forEach(k=>flat[k]=s.scores[k].score); const t=total(flat);
+  const card=DIMENSIONS.map(d=>`- **${d.name}** (${d.trad.join(", ")}): ${s.scores[d.key].score}/5. ${s.scores[d.key].why}`).join("\n");
+  return `# Where it landed\n\n${s.landed}\n\n**Started as:** ${state.claim0}\n**Claim type:** ${ctName()}\n**Mode:** ${state.mode}\n**Thinking score:** ${t}/${MAX_SCORE} (${band(t,true)})\n\n${verdictText(state.verdict)}## Scorecard\n${card}\n\n## How the thinking changed\n${s.changed}\n\n## What is strongest now\n${s.strongest}\n\n## Assumptions still carrying it\n${L(s.assumptions)}\n\n## What still needs pressure\n${L(s.pressure)}\n\n## Challenges examined\n${L(state.challenges.map(chText))}\n\n## Questions to take with you\n${L(s.questions)}\n\n---\nThinking Sharpener, created by Jukta Basu Mallik\n`;
 }
 function flash(m){ const n=$("sumNote"); n.textContent=m; n.hidden=false; setTimeout(()=>n.hidden=true,3000); }
 $("copyBtn").onclick=()=>{ const t=summaryText(); if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(()=>flash("Copied"),()=>flash("Copy was blocked here. Select the text above instead.")); else flash("Copy was blocked here. Select the text above instead."); };
