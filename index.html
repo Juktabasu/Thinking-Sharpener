@@ -226,6 +226,12 @@ ul.why{margin:0;padding-left:16px;display:grid;gap:3px;font-size:12.5px;line-hei
 .sec p,.sec ul{margin:0;font-size:15px}
 .sec ul{padding-left:18px;display:grid;gap:4px}
 .sec.wide{grid-column:1/-1}
+.consent{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.consent .in{max-width:1140px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.consent p{margin:0;font-size:13.5px;line-height:1.5;flex:1 1 420px;min-width:0}
+.consent p b{font-weight:600}
+.consent.attn{box-shadow:0 0 0 2px var(--accent),0 -6px 24px rgba(0,0,0,.12)}
+body.has-consent .wrap{padding-bottom:150px}
 footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 @media (max-width:880px){
@@ -376,6 +382,13 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <span class="note" id="sumNote" hidden></span>
     </div>
   </section>
+
+  <div class="consent" id="consent" role="region" aria-label="Before you start" hidden>
+    <div class="in">
+      <p id="consentText"></p>
+      <button class="btn primary" id="consentOk" type="button">OK</button>
+    </div>
+  </div>
 
   <footer>
     <span>Thinking Sharpener © 2026 Jukta Basu Mallik · v2.0-dev</span>
@@ -873,6 +886,31 @@ if (inClaude){
   if (!CONFIG.proxyUrl){ $("keyBtn").hidden = false; if (!getKey()) $("keyPanel").hidden = false; }
   else $("privacy").hidden = false;
 }
+/* ---------- consent notice: 18+ and data use, acknowledged once per browser ---------- */
+const CONSENTSTORE = "thinking-sharpener.consent.v1";
+let consented = false, pendingAfterConsent = null;
+try{ consented = localStorage.getItem(CONSENTSTORE)==="ok"; }catch(e){}
+(function(){
+  const t=$("consentText"); t.textContent="";
+  const b=document.createElement("b"); b.textContent="By using Thinking Sharpener you confirm you are 18 or older. "; t.appendChild(b);
+  t.append(CONFIG.proxyUrl && !inClaude
+    ? "Your answers are processed by Google Gemini on its free tier: Google may use what you enter to improve its products, and human reviewers may read it. Don't enter private or sensitive information. "
+    : inClaude ? "Your answers are processed by Claude through your Claude account. "
+    : "Your answers are sent to Anthropic using the API key you provide. ");
+  t.append("Voice dictation sends your audio to your browser's speech service. This is a thinking aid, not professional advice.");
+  $("consent").hidden = consented; document.body.classList.toggle("has-consent", !consented);
+})();
+$("consentOk").onclick = () => {
+  consented = true; try{ localStorage.setItem(CONSENTSTORE,"ok"); }catch(e){}
+  $("consent").hidden = true; document.body.classList.remove("has-consent");
+  const f = pendingAfterConsent; pendingAfterConsent = null; if (f) f();
+};
+// Returns true if the person has acknowledged; otherwise draws attention to the notice and queues the action.
+function needConsent(action){
+  if (consented) return false;
+  pendingAfterConsent = action; const c=$("consent"); c.classList.remove("attn"); void c.offsetWidth; c.classList.add("attn"); $("consentOk").focus();
+  return true;
+}
 $("keyBtn").onclick = () => { $("keyPanel").hidden = !$("keyPanel").hidden; };
 $("keySave").onclick = () => { const k=$("keyIn").value.trim(); if(!k) return; try{ localStorage.setItem(KEYSTORE,k); }catch(e){} $("keyIn").value=""; $("keyPanel").hidden=true; };
 $("keyClear").onclick = () => { try{ localStorage.removeItem(KEYSTORE); }catch(e){} keyNote("Removed."); };
@@ -1169,9 +1207,10 @@ $("ctypeSel").onchange = e => {
 
 const saved = load();
 if (saved && saved.phase!=="start") $("resumeBtn").hidden=false;
-$("resumeBtn").onclick=()=>{ state=saved; $("fastIn").checked=!!state.fast; renderAll(); };
+$("resumeBtn").onclick=()=>{ if (needConsent(() => $("resumeBtn").click())) return; state=saved; $("fastIn").checked=!!state.fast; renderAll(); };
 
 $("startBtn").onclick = async () => {
+  if (needConsent(() => $("startBtn").click())) return;
   finishDictation();
   const c=$("claimIn").value.trim();
   if(!c){ $("claimIn").focus(); $("claimIn").placeholder=PROVIDER?"Type or say one idea, claim, or argument first.":"Type one idea, claim, or argument first."; return; }
@@ -1402,7 +1441,7 @@ function send(text, o){
   botTurn({extra:o.extra, evaluate:true, askedVerdict:!!o.askVerdict || VERDICT_ASK.test(text)});
 }
 // Send from the box: if the mic is on, stop it and keep what it heard (interim too), then send.
-function submitAnswer(){ if(busy) return; finishDictation(); send($("answer").value, {fromBox:true}); }
+function submitAnswer(){ if(busy) return; if (needConsent(submitAnswer)) return; finishDictation(); send($("answer").value, {fromBox:true}); }
 $("sendBtn").onclick=submitAnswer;
 $("answer").addEventListener("keydown", e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); submitAnswer(); } });
 $("stuckBtn").onclick=()=>send("I'm stuck. Give me two different directions to take this.", {stuck:true, extra:'The person is stuck: fill "paths" with two contrasting directions.'});
