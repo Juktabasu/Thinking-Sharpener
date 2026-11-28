@@ -408,7 +408,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 const CONFIG = {
   // Optional server route that holds an API key (see worker/ and docs/DEPLOY.md). Left "" for static
   // hosting (GitHub Pages): each visitor uses their own Anthropic API key instead.
-  proxyUrl: "",
+  proxyUrl: "https://whetstone-phi-six.vercel.app/api/chat",
   models: { deep: "claude-sonnet-5-5", fast: "claude-haiku-5-5" },
   // Thinking counts toward max_tokens, so leave headroom for the JSON reply.
   maxTokens: 16000,
