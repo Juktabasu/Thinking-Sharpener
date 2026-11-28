@@ -68,6 +68,20 @@ If the person shares personal distress, the coach stops examining, acknowledges 
 | Server proxy (`CONFIG.proxyUrl`) | Supported | The right choice for a public deployment, since the key stays server-side. |
 | Same file runs inside a Claude artifact | ✅ | When `window.claude` exists, it uses the artifact's built-in model access. That is how the prototype started. |
 
+## 9. Voice
+
+A Socratic examination is a long back-and-forth, and typing every answer is the bottleneck: people explain their rationale far more fully when they can say it. So both text boxes have a mic.
+
+- **Why the Web Speech API.** It is built into Chrome, Edge and Safari, costs nothing for the owner or the visitor, and needs no key or server. Paid speech APIs would break the "one static file, no backend" design.
+- **How it streams.** `continuous` and `interimResults` are on. Interim words show live in a muted line under the box; each finished phrase is inserted at the cursor (or where the person last typed or clicked), with spacing and a capital at sentence starts. Nothing the person typed is overwritten.
+- **Long answers.** Browsers end recognition after a silence or about a minute. Unless the person pressed stop, the page restarts it straight away. It stops for good on permission or device errors (`not-allowed`, `service-not-allowed`, `audio-capture`, `network`), after four instant failures in a row, after 2 minutes of silence, and at a soft cap of 10 minutes. All of these are in `CONFIG`.
+- **Sending.** Send or Enter while the mic is on stops it, keeps the words still in progress, then sends. Leaving the page or the view also stops it.
+- **Read aloud.** An optional toggle (off by default, remembered in `localStorage`) speaks each new question with `speechSynthesis`. It never speaks while the mic is open, so the coach is not transcribed as the person.
+
+**Limits.** Firefox has no Web Speech recognition, so the mic is shown disabled with a note. Chrome sends audio to Google, Edge to Microsoft and Safari to Apple; the start screen says so. Recognition has no punctuation in most languages, and the language follows the browser (`CONFIG.dictationLang` overrides it). Inside an embedded frame the microphone may need permission from the host page.
+
+**Fallback plan.** Dictation goes through a small provider interface (`start`, `stop`, `abort`, with `onInterim` / `onFinal` / `onError` / `onEnd` callbacks). A second provider can record with `MediaRecorder` and post chunks to a server-side Whisper endpoint at `CONFIG.transcribeUrl` (empty for now, marked TODO in the code), without touching the rest of the page.
+
 ## What I'd do next
 
 - **An eval set:** 20–30 claims with expected score ranges, to catch prompt regressions before shipping a change.

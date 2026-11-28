@@ -11,7 +11,7 @@
 :root{
   --bg:#F1F3F0; --surface:#FBFCFA; --ink:#1A1E23; --muted:#5B646D; --line:#D7DBD4;
   --accent:#2C47CF; --accent-ink:#FFFFFF; --mark-soft:rgba(243,214,75,.45); --mark:#E2C232;
-  --warn:#A86A12;
+  --warn:#A86A12; --rec:#C2362B; --rec-ink:#FFFFFF; --rec-soft:rgba(194,54,43,.35);
   --display:"Literata", Georgia, "Times New Roman", serif;
   --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -20,11 +20,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111417; --surface:#181C20; --ink:#E7EAE5; --muted:#99A2AA; --line:#2B3036;
   --accent:#8FA3FF; --accent-ink:#0E1220; --mark-soft:rgba(217,185,52,.28); --mark:#D9B934;
-  --warn:#E0A54A; color-scheme:dark}}
+  --warn:#E0A54A; --rec:#FF7A6B; --rec-ink:#1A0B09; --rec-soft:rgba(255,122,107,.32); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111417; --surface:#181C20; --ink:#E7EAE5; --muted:#99A2AA; --line:#2B3036;
   --accent:#8FA3FF; --accent-ink:#0E1220; --mark-soft:rgba(217,185,52,.28); --mark:#D9B934;
-  --warn:#E0A54A; color-scheme:dark}
+  --warn:#E0A54A; --rec:#FF7A6B; --rec-ink:#1A0B09; --rec-soft:rgba(255,122,107,.32); color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -57,7 +57,7 @@ header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:1
 .start h1 em{font-style:italic;background:linear-gradient(transparent 62%,var(--mark-soft) 62%)}
 .lede{color:var(--muted);max-width:58ch;margin:0 0 22px}
 textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;resize:vertical;line-height:1.5}
-#claimIn{font:400 19px/1.45 var(--display);min-height:110px}
+#claimIn{font:400 19px/1.45 var(--display);min-height:110px;max-height:45vh}
 .modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
 .mode{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 10px 9px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
 .mode b{font-weight:600;font-size:14px}
@@ -104,7 +104,8 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 @media (prefers-reduced-motion:reduce){.thinking i{animation:none}}
 .note{font-size:13px;color:var(--muted);border-left:2px solid var(--mark);padding-left:10px;margin:0}
 .composer{position:sticky;bottom:0;background:var(--bg);padding-block:12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-#answer{min-height:64px;max-height:220px}
+#answer{min-height:64px;max-height:45vh}
+.composerHead{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tools .spacer{flex:1}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
@@ -134,6 +135,30 @@ textarea{width:100%;background:var(--surface);border:1px solid var(--line);borde
 .assume li.empty{padding-left:0;color:var(--muted);font-style:italic}
 .assume li.empty::before{display:none}
 details.ledger > summary{display:none}
+
+/* VOICE: mic sits in the corner of each text box; the line below shows status and the live (interim) transcript. */
+.field{position:relative}
+.field textarea{display:block;resize:none;overflow-y:auto;padding-right:54px}
+@supports (field-sizing:content){.field textarea{field-sizing:content}}
+.field.on #answer{min-height:140px}
+.field.on #claimIn{min-height:170px}
+.mic{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:0}
+.mic:hover{border-color:var(--accent);color:var(--accent)}
+.mic svg{width:18px;height:18px}
+.mic .i-stop,.mic[aria-pressed="true"] .i-mic{display:none}
+.mic[aria-pressed="true"] .i-stop{display:block}
+.mic[aria-pressed="true"]{background:var(--rec);border-color:var(--rec);color:var(--rec-ink);animation:ring 1.6s infinite}
+.mic[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.mic[aria-disabled="true"]:hover{border-color:var(--line);color:var(--ink)}
+@keyframes ring{0%{box-shadow:0 0 0 0 var(--rec-soft)}70%,100%{box-shadow:0 0 0 10px transparent}}
+.dictline{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;font-size:13px;line-height:1.45;color:var(--muted);min-width:0;margin-top:8px}
+.composer .dictline{margin-top:0}
+.dstat{flex:none;display:inline-flex;align-items:center;gap:7px;font:500 11px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--rec)}
+.dstat i{width:8px;height:8px;border-radius:50%;background:var(--rec);animation:p 1.2s infinite}
+.interim{font-style:italic;min-width:0;overflow-wrap:anywhere}
+.dictline.msg{border-left:2px solid var(--mark);padding-left:10px}
+.dictline.msg .dstat{flex:1 1 auto;min-width:0;display:block;font:inherit;letter-spacing:0;text-transform:none;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.mic[aria-pressed="true"]{animation:none;box-shadow:0 0 0 3px var(--rec-soft)}.dstat i{animation:none}}
 
 /* SUMMARY */
 .summary{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:22px}
@@ -207,6 +232,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
         <span class="eyebrow">The six tests your thinking is scored on</span>
         <ul class="lenslist" id="lensList"></ul>
         <p class="note" id="privacy" hidden style="margin-top:18px">Sessions are sent to the model provider configured by this site. Avoid entering private personal details.</p>
+        <p class="note" id="voiceNote" hidden style="margin-top:18px">Voice dictation uses your browser’s built-in speech service, which sends your audio to the browser maker (Google for Chrome, Microsoft for Edge, Apple for Safari) to be transcribed.</p>
         <p class="epigraph">“The unexamined life is not worth living.” Socrates, in Plato’s <i>Apology</i>, 38a</p>
       </div>
     </aside>
@@ -218,7 +244,10 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <ol class="stages" id="stages" aria-label="Stage of the examination"></ol>
       <div class="log" id="log" aria-live="polite"></div>
       <div class="composer">
-        <label for="answer" class="eyebrow" style="margin:0">Your answer</label>
+        <div class="composerHead">
+          <label for="answer" class="eyebrow" style="margin:0">Your answer</label>
+          <label class="toggle" id="speakWrap" hidden><input type="checkbox" id="speakIn"> Read questions aloud</label>
+        </div>
         <textarea id="answer" placeholder="Think out loud. Short is fine. Enter to send, Shift+Enter for a new line."></textarea>
         <div class="tools">
           <button class="btn primary" id="sendBtn">Send</button>
@@ -283,7 +312,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
   </section>
 
   <footer>
-    <span>Thinking Sharpener © 2026 Jukta Basu Mallik · v1.2</span>
+    <span>Thinking Sharpener © 2026 Jukta Basu Mallik · v2.0-dev</span>
     <span>A thinking aid for practice, not advice. Sessions stay in this browser.</span>
   </footer>
 </div>
@@ -301,7 +330,15 @@ const CONFIG = {
   // Thinking counts toward max_tokens, so leave headroom for the JSON reply.
   maxTokens: 16000,
   effort: { deep: "medium", fast: "low" },
-  wrapUpNudgeAfter: 10
+  wrapUpNudgeAfter: 10,
+  // Voice dictation (free: the browser's Web Speech API, no key). "" = the browser's language;
+  // set a BCP-47 tag such as "en-IN" or "hi-IN" to override.
+  dictationLang: "",
+  dictationMaxMinutes: 10,      // soft cap on one dictation run
+  dictationSilenceStopSec: 120, // stop if nothing is heard for this long
+  // Optional server route for speech-to-text where the Web Speech API is missing (e.g. Firefox).
+  // TODO: not built yet. See the recorder-provider TODO in the voice section below.
+  transcribeUrl: ""
 };
 
 // The six tests. Each is scored 0-5 every turn (0 = not yet examined).
@@ -421,6 +458,201 @@ async function ask(prompt, {signal, maxTokens}){
   return parseJSON(text);
 }
 
+/* ---------- voice: dictation in, questions read aloud out ----------
+   Dictation goes through a provider adapter, so another engine can be plugged in later:
+     provider = {start(lang, h), stop(), abort()}
+     h = {onStart(), onInterim(text), onFinal(text), onError(code), onEnd()}
+   The Web Speech API is free and needs no key. Chrome, Edge and Safari ship it; Firefox does not. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function webSpeechProvider(){
+  let rec = null;
+  return {
+    start(lang, h){
+      const r = rec = new SR(), done = new Set();
+      r.lang=lang; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+      r.onstart = h.onStart;
+      r.onresult = e => {
+        let interim = "";
+        for (let i=e.resultIndex; i<e.results.length; i++){
+          const res=e.results[i], t=res[0] ? res[0].transcript : "";
+          if (!res.isFinal) interim += t;
+          else if (!done.has(i)){ done.add(i); h.onFinal(t); } // some Android builds repeat finals
+        }
+        h.onInterim(interim);
+      };
+      r.onerror = e => h.onError(e.error || "unknown");
+      r.onend = () => { if (rec===r) rec=null; h.onEnd(); };
+      r.start();
+    },
+    stop(){ if (rec) try{ rec.stop(); }catch(e){} },
+    abort(){ const r=rec; rec=null; if (r){ r.onresult=r.onerror=r.onend=null; try{ r.abort(); }catch(e){} } }
+  };
+}
+// TODO(fallback): when !SR && CONFIG.transcribeUrl && window.MediaRecorder, return a recorder provider with
+// the same interface: getUserMedia + MediaRecorder, POST each ~15s chunk to CONFIG.transcribeUrl (a server-side
+// Whisper endpoint) and call h.onFinal with the text it returns. Nothing else in the page needs to change.
+const PROVIDER = SR ? webSpeechProvider() : null;
+
+const DICT_MSG = {
+  unsupported:"Voice dictation needs Chrome, Edge or Safari. You can still type here.",
+  "not-allowed":"Microphone access is blocked for this page. Allow it in your browser’s site settings, then press the mic again.",
+  "service-not-allowed":"This browser’s speech service is off or unavailable here. In Safari, turn on Dictation in system settings; otherwise try Chrome or Edge.",
+  "audio-capture":"No microphone found. Check one is connected and not in use by another app.",
+  network:"Could not reach the browser’s speech service. Check your connection, or type instead.",
+  "language-not-supported":"This browser cannot transcribe your language yet. Type instead.",
+  start:"Dictation could not start. Press the mic to try again.",
+  paused:"Dictation paused. Press the mic to keep going.",
+  cap:`Stopped after ${CONFIG.dictationMaxMinutes} minutes. Press the mic to keep going.`,
+  silence:"Stopped after a long silence. Press the mic to keep going.",
+  flaky:"Dictation keeps cutting out. Press the mic to try again, or type.",
+  hidden:"Paused because you left the page. Press the mic to continue."
+};
+const DICT_FATAL = ["not-allowed","service-not-allowed","audio-capture","network","language-not-supported","bad-grammar"];
+const MIC_SVG = '<svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>';
+const FIELD_SIZING = !!(window.CSS && CSS.supports && CSS.supports("field-sizing","content"));
+const mics = new Map(); // textarea -> its mic UI
+let dict = {on:false};
+const dictLang = () => CONFIG.dictationLang || navigator.language || "en-US";
+const fmtTime = ms => { const s=Math.floor(ms/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+
+function autosize(ta){ if (FIELD_SIZING) return; ta.style.height="auto"; ta.style.height=(ta.scrollHeight+2)+"px"; }
+function setVal(ta, v){ ta.value=v; if (dict.on && dict.ta===ta) dict.anchor=v.length; autosize(ta); }
+
+function attachMic(ta){
+  const field=document.createElement("div"); field.className="field"; ta.before(field); field.appendChild(ta);
+  const btn=document.createElement("button"); btn.type="button"; btn.className="mic"; btn.innerHTML=MIC_SVG; btn.setAttribute("aria-controls", ta.id);
+  if (!PROVIDER) btn.setAttribute("aria-disabled","true");
+  const line=document.createElement("div"); line.className="dictline";
+  const lab=document.createElement("span"); lab.className="dstat"; lab.setAttribute("role","status");
+  const tm=document.createElement("span"); tm.className="dstat"; tm.setAttribute("aria-hidden","true");
+  const text=document.createElement("span"); text.className="interim"; text.setAttribute("aria-hidden","true");
+  line.append(lab,tm,text); field.append(btn); field.after(line);
+  mics.set(ta, {field,btn,line,lab,tm,text}); dictUI(ta,"");
+  btn.onclick = () => toggleDictation(ta);
+  const track = () => { if (dict.on && dict.ta===ta) dict.anchor=ta.selectionEnd; }; // typing or clicking moves the insert point
+  ta.addEventListener("input", () => { track(); autosize(ta); });
+  ta.addEventListener("keyup", track); ta.addEventListener("pointerup", track);
+  ta.addEventListener("keydown", e => { if (e.key==="Escape" && dict.on && dict.ta===ta){ e.preventDefault(); stopDictation(); } });
+}
+function setLabel(m, t, dot){ m.lab.textContent=t||""; if (dot) m.lab.prepend(document.createElement("i")); }
+function dictUI(ta, mode, label){ // mode: "on" | "msg" | ""
+  const m=mics.get(ta), on=mode==="on";
+  m.field.classList.toggle("on", on);
+  m.btn.setAttribute("aria-pressed", on);
+  m.btn.setAttribute("aria-label", !PROVIDER ? "Voice dictation unavailable in this browser" : on ? "Stop dictation" : "Start dictation");
+  m.btn.title = !PROVIDER ? DICT_MSG.unsupported : on ? "Stop dictation (Ctrl+M)" : "Start dictation (Ctrl+M)";
+  m.line.hidden=!mode; m.line.classList.toggle("msg", mode==="msg");
+  setLabel(m, label, on); m.tm.textContent=""; m.text.textContent="";
+}
+function showInterim(){ const t=dict.interim.trim(); mics.get(dict.ta).text.textContent = t.length>180 ? "…"+t.slice(-180) : t; }
+
+// Insert a finished phrase at the insert point, with sensible spacing and a capital at sentence starts.
+function commitText(t){
+  t=String(t).replace(/\s+/g," ").trim(); if (!t) return;
+  const ta=dict.ta, v=ta.value, a=Math.max(0, Math.min(dict.anchor, v.length));
+  const before=v.slice(0,a), after=v.slice(a), spaced=!/^(zh|ja|th|lo|km|my)\b/i.test(dictLang());
+  if (!before.trim() || /[.!?…]["'”’)\]]*\s*$/.test(before) || /\n\s*$/.test(before)) t=t.charAt(0).toLocaleUpperCase()+t.slice(1);
+  const lead = spaced && before && !/\s$/.test(before) ? " " : "";
+  const trail = spaced && after && !/^[\s.,;:!?)\]”’]/.test(after) ? " " : "";
+  ta.value=before+lead+t+trail+after; dict.anchor=a+lead.length+t.length;
+  if (document.activeElement===ta) ta.setSelectionRange(dict.anchor, dict.anchor);
+  autosize(ta); if (dict.anchor>=ta.value.length-1) ta.scrollTop=ta.scrollHeight;
+}
+
+function toggleDictation(ta){
+  if (!PROVIDER){ dictUI(ta,"msg",DICT_MSG.unsupported); return; }
+  if (dict.on && dict.ta===ta){ if (dict.stopping) finishDictation(); else stopDictation(); return; }
+  startDictation(ta);
+}
+function startDictation(ta){
+  finishDictation(); hush();
+  const now=Date.now();
+  dict={on:true, ta, anchor:Math.min(ta.selectionEnd==null ? ta.value.length : ta.selectionEnd, ta.value.length), interim:"", t0:now, heard:now, n:0, quick:0, stopping:false, fatal:"", why:""};
+  dictUI(ta,"on","Waiting for the microphone");
+  dict.tick=setInterval(dictTick,1000); dictTick();
+  launch();
+}
+function launch(){
+  const d=dict; d.restart=null; d.seg=Date.now(); d.got=false; d.n++;
+  try{
+    PROVIDER.start(dictLang(), {
+      onStart: () => { if (dict===d && !d.stopping) setLabel(mics.get(d.ta), "Listening", true); },
+      onInterim: t => { if (dict!==d || !d.on) return; d.interim=t; if (t.trim()){ d.got=true; d.heard=Date.now(); } showInterim(); },
+      onFinal: t => { if (dict!==d || !d.on) return; d.got=true; d.heard=Date.now(); d.interim=""; commitText(t); showInterim(); },
+      onError: c => { if (dict===d && DICT_FATAL.includes(c)) d.fatal=c; }, // no-speech / aborted: just let it end and restart
+      onEnd: () => { if (dict===d) segmentEnded(); }
+    });
+  }catch(e){ d.fatal="start"; segmentEnded(); }
+}
+// The browser ended a recognition run (silence, ~60s limit, or our stop). Restart unless the user stopped.
+function segmentEnded(){
+  const d=dict; if (!d.on) return;
+  if (d.interim.trim()){ commitText(d.interim); d.interim=""; showInterim(); }
+  const now=Date.now();
+  if (d.fatal) return endDictation(d.fatal==="not-allowed" && d.n>1 ? DICT_MSG.paused : DICT_MSG[d.fatal]||DICT_MSG.start);
+  if (d.stopping) return endDictation(d.why);
+  if (now-d.t0 >= CONFIG.dictationMaxMinutes*60000) return endDictation(DICT_MSG.cap);
+  if (now-d.heard >= CONFIG.dictationSilenceStopSec*1000) return endDictation(DICT_MSG.silence);
+  d.quick = (!d.got && now-d.seg<1500) ? d.quick+1 : 0;
+  if (d.quick>=4) return endDictation(DICT_MSG.flaky); // ended instantly four times in a row: stop, don't loop
+  d.restart=setTimeout(launch, 120 + d.quick*400);
+}
+function dictTick(){
+  const d=dict; if (!d.on) return; const now=Date.now();
+  mics.get(d.ta).tm.textContent=fmtTime(now-d.t0);
+  if (now-d.t0 >= CONFIG.dictationMaxMinutes*60000) stopDictation(DICT_MSG.cap);
+  else if (now-d.heard >= CONFIG.dictationSilenceStopSec*1000) stopDictation(DICT_MSG.silence);
+}
+// Graceful stop: let the browser deliver the last phrase, then end.
+function stopDictation(why){
+  const d=dict; if (!d.on || d.stopping) return;
+  d.stopping=true; d.why=why||"";
+  if (d.restart) return endDictation(d.why); // between runs: nothing pending
+  setLabel(mics.get(d.ta), "Finishing", true); PROVIDER.stop();
+  d.guard=setTimeout(() => { if (dict===d) finishDictation(d.why); }, 2500);
+}
+// Immediate stop: keep whatever was heard (interim included) and end now. Used before sending.
+function finishDictation(why){
+  const d=dict; if (!d.on) return;
+  PROVIDER.abort(); if (d.interim.trim()) commitText(d.interim); d.interim=""; endDictation(why);
+}
+function endDictation(msg){
+  const d=dict; if (!d.on) return; d.on=false;
+  clearInterval(d.tick); clearTimeout(d.restart); clearTimeout(d.guard); PROVIDER.abort();
+  dictUI(d.ta, msg ? "msg" : "", msg);
+}
+
+/* Read questions aloud (speechSynthesis, also free). Off by default. */
+const TTS = "speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined";
+const SPEAKSTORE = "thinking-sharpener.speak";
+let speakOn = false; try{ speakOn = localStorage.getItem(SPEAKSTORE)==="1"; }catch(e){}
+function hush(){ if (TTS) try{ speechSynthesis.cancel(); }catch(e){} }
+function speak(d){
+  if (!TTS || !speakOn || !d || dict.on) return; // never talk over (or into) an open mic
+  const text=[d.reflect, d.question].filter(Boolean).join(" "); if (!text) return;
+  try{ hush(); const u=new SpeechSynthesisUtterance(text); u.lang=dictLang(); speechSynthesis.speak(u); }catch(e){}
+}
+const lastBot = () => { const t=[...state.turns].reverse().find(t=>t.role==="bot"); return t && t.data; };
+
+[$("claimIn"), $("answer")].forEach(attachMic);
+if (PROVIDER){
+  $("voiceNote").hidden=false;
+  $("answer").placeholder = matchMedia("(pointer:coarse)").matches ? "Think out loud: type, or tap the mic and talk it through."
+    : "Think out loud: type, or press the mic (Ctrl+M) and talk it through. Enter to send, Shift+Enter for a new line.";
+}
+if (TTS){
+  $("speakWrap").hidden=false; $("speakIn").checked=speakOn;
+  $("speakIn").onchange = e => { speakOn=e.target.checked; try{ localStorage.setItem(SPEAKSTORE, speakOn?"1":"0"); }catch(_){} if (speakOn) speak(lastBot()); else hush(); };
+}
+document.addEventListener("keydown", e => { // Ctrl/Cmd+M toggles the mic on the focused box
+  if (!(e.ctrlKey||e.metaKey) || e.altKey || e.shiftKey || (e.key||"").toLowerCase()!=="m") return;
+  const f=document.activeElement && document.activeElement.closest && document.activeElement.closest(".field");
+  const ta = f ? f.querySelector("textarea") : dict.on ? dict.ta : null;
+  if (ta){ e.preventDefault(); toggleDictation(ta); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) finishDictation(DICT_MSG.hidden); });
+window.addEventListener("resize", () => mics.forEach((m,ta)=>autosize(ta)));
+
 /* ---------- start view ---------- */
 Object.entries(MODES).forEach(([name,m]) => {
   const b = document.createElement("button"); b.className="mode"; b.type="button"; b.dataset.mode=name;
@@ -434,7 +666,7 @@ EXAMPLES.forEach(ex => {
   const b=document.createElement("button"); b.className="ex"; b.type="button";
   const sm=document.createElement("small"); sm.textContent=ex.mode;
   b.append(sm, document.createTextNode(ex.text));
-  b.onclick=()=>{ $("claimIn").value=ex.text; setMode(ex.mode); $("claimIn").focus(); };
+  b.onclick=()=>{ finishDictation(); setVal($("claimIn"), ex.text); setMode(ex.mode); $("claimIn").focus(); };
   $("examples").appendChild(b);
 });
 LENSES.forEach(l => {
@@ -448,8 +680,9 @@ if (saved && saved.phase!=="start" && saved.scores) $("resumeBtn").hidden=false;
 $("resumeBtn").onclick=()=>{ state=saved; $("fastIn").checked=!!state.fast; renderAll(); };
 
 $("startBtn").onclick = async () => {
+  finishDictation();
   const c=$("claimIn").value.trim();
-  if(!c){ $("claimIn").focus(); $("claimIn").placeholder="Type one idea, claim, or argument first."; return; }
+  if(!c){ $("claimIn").focus(); $("claimIn").placeholder=PROVIDER?"Type or say one idea, claim, or argument first.":"Type one idea, claim, or argument first."; return; }
   const m=state.mode; state=fresh(); state.mode=m; state.claim0=c; state.fast=$("fastIn").checked;
   state.versions=[c]; state.phase="session"; renderAll(); save(); await botTurn();
 };
@@ -548,7 +781,7 @@ async function botTurn(extra){
     if (d.scores && typeof d.scores==="object") LENSES.forEach(l=>{ if (l.key in d.scores) state.scores[l.key]=clamp(d.scores[l.key]); });
     if (clean.assumption && !state.assumptions.some(a=>a.toLowerCase()===clean.assumption.toLowerCase())) state.assumptions.push(clean.assumption);
     if (clean.claim_now && clean.claim_now!==state.versions[state.versions.length-1]) state.versions.push(clean.claim_now);
-    save(); renderSession();
+    save(); renderSession(); speak(clean);
   }catch(e){
     th.remove(); const c=e&&e.code;
     if (c==="cancelled") renderSession();
@@ -556,18 +789,20 @@ async function botTurn(extra){
     else addRetry(errCopy(c), ()=>botTurn(extra));
   }finally{ setBusy(false); }
 }
-function send(text, extra){
+function send(text, extra, fromBox){
   text=(text||"").trim(); if(!text||busy) return;
-  state.turns.push({role:"user", text}); $("answer").value=""; save(); renderSession(); botTurn(extra);
+  state.turns.push({role:"user", text}); if(fromBox) setVal($("answer"),""); save(); renderSession(); botTurn(extra);
 }
-$("sendBtn").onclick=()=>send($("answer").value);
-$("answer").addEventListener("keydown", e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send($("answer").value); } });
+// Send from the box: if the mic is on, stop it and keep what it heard (interim too), then send.
+function submitAnswer(){ if(busy) return; finishDictation(); send($("answer").value, "", true); }
+$("sendBtn").onclick=submitAnswer;
+$("answer").addEventListener("keydown", e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); submitAnswer(); } });
 $("stuckBtn").onclick=()=>send("I'm stuck. Give me two different directions to take this.", 'The person is stuck: fill "paths" with two contrasting directions.');
-$("restateBtn").onclick=()=>{ const a=$("answer"); a.value="Let me restate my claim: "; a.focus(); a.setSelectionRange(a.value.length,a.value.length); };
+$("restateBtn").onclick=()=>{ const a=$("answer"); setVal(a,"Let me restate my claim: "); a.focus(); a.setSelectionRange(a.value.length,a.value.length); };
 $("stopBtn").onclick=()=>ctl&&ctl.abort();
 $("wrapBtn").onclick=wrapUp;
 $("backBtn").onclick=()=>{ state.phase="session"; save(); renderAll(); };
-$("newBtn").onclick=$("new2Btn").onclick=()=>{ if(ctl) ctl.abort(); state=fresh(); try{localStorage.removeItem(STORE);}catch(e){} $("claimIn").value=""; $("resumeBtn").hidden=true; renderAll(); };
+$("newBtn").onclick=$("new2Btn").onclick=()=>{ if(ctl) ctl.abort(); state=fresh(); try{localStorage.removeItem(STORE);}catch(e){} setVal($("claimIn"),""); $("resumeBtn").hidden=true; renderAll(); };
 
 async function wrapUp(){
   if (busy) return;
@@ -679,10 +914,12 @@ $("dlBtn").onclick=async()=>{
 };
 
 function renderAll(){
+  finishDictation(); hush();
   $("startView").hidden=state.phase!=="start"; $("sessionView").hidden=state.phase!=="session"; $("summaryView").hidden=state.phase!=="summary";
   $("newBtn").hidden=state.phase==="start";
   if(state.phase==="session") renderSession();
   if(state.phase==="summary") renderSummary();
+  mics.forEach((m,ta)=>autosize(ta));
   window.scrollTo(0,0);
 }
 if (window.matchMedia("(max-width:880px)").matches) $("ledgerDetails").open=false;

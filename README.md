@@ -19,8 +19,9 @@ Most AI tools hand you an answer. That works for facts and fails for judgment. W
 | 1. State a claim | e.g. *"Teams that write six-page memos make better decisions than teams that use slide decks."* |
 | 2. Pick a mode | **Clarify** (make it precise) · **Strengthen** (find its best case) · **Test** (pressure-test it) · **Explore** (widen the view) · **Decide** (reach a call) |
 | 3. Answer one question at a time | The coach moves through the Socratic arc: **Define → Examine → Refute → Admit → Rebuild** |
-| 4. Watch the ledger | Live score out of 30, every version of your claim, and assumptions as they surface |
-| 5. Wrap up | Scorecard with a one-line reason per test, open weaknesses, and questions to take away. Copy it or save it as Markdown. |
+| 4. Talk it through | Type, or press the mic (or **Ctrl+M**) and explain your reasoning out loud; the words stream into the box as you speak. Optional **Read questions aloud** speaks each question. Free: it uses the browser's built-in speech services (Chrome, Edge, Safari). |
+| 5. Watch the ledger | Live score out of 30, every version of your claim, and assumptions as they surface |
+| 6. Wrap up | Scorecard with a one-line reason per test, open weaknesses, and questions to take away. Copy it or save it as Markdown. |
 
 ### The six tests (0–5 each, 30 total)
 
@@ -59,6 +60,7 @@ Click **API key**, paste a key from [console.anthropic.com](https://console.anth
 
 - **Your key, your cost.** A session makes one API call per answer, plus one to score at the end. The coach suggests wrapping up after 10 answers.
 - **The key sits in browser storage.** That's fine for personal use. A public deployment should put the key behind a server proxy (`CONFIG.proxyUrl`).
+- **Voice needs Chrome, Edge or Safari.** Dictation uses the browser's Web Speech API, which sends audio to the browser maker (Google, Microsoft or Apple) for transcription. Firefox has no dictation yet; you can still type.
 - **This is a practice tool, not advice.** Scores come from the model's judgment and can vary between runs.
 
 ## License
